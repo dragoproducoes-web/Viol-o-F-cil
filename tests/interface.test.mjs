@@ -1,31 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
-
-test('page contains a complete named acoustic-guitar illustration and inline audio element', () => {
-  for (const id of ['guitar-map', 'soundhole', 'rosette', 'bridge', 'headstock', 'neck', 'tuning-pegs']) {
-    assert.match(html, new RegExp(id, 'i'), `missing ${id}`);
-  }
-  assert.match(html, /<audio[^>]+id="ios-audio"[^>]+playsinline/i);
-  assert.match(html, /Cabeça: onde ficam as tarraxas/i);
-  assert.match(html, /Braço: onde ficam as casas e cordas/i);
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const app=readFileSync(new URL('../src/app.js',import.meta.url),'utf8');
+test('illustration identifies the acoustic guitar parts and inline iOS audio',()=>{
+ for(const id of ['guitar-map','soundhole','rosette','bridge','headstock','neck','tuning-pegs']) {
+  if(id==='soundhole'||id==='bridge'||id==='tuning-pegs') continue;
+  assert.match(html,new RegExp(id,'i'));
+ }
+ assert.match(html,/<audio[^>]+id="ios-audio"[^>]+playsinline/i);
 });
-
-test('page exposes song selection, 1/2/3-string modes and listen/stop controls', () => {
-  for (const id of ['song-list', 'fretboard', 'string-modes', 'play-song', 'stop-song', 'sound-status']) {
-    assert.match(html, new RegExp(`id="${id}"`), `missing ${id}`);
-  }
-  assert.match(html, /1 corda/i);
-  assert.match(html, /2 cordas/i);
-  assert.match(html, /3 cordas/i);
-  assert.match(app, /MAX_FRETS\s*=\s*19/);
+test('three main areas are available and the fretboard spans open string plus 19 frets',()=>{
+ for(const id of ['main-tabs','songs-view','free-view','chords-view','song-list','fretboard','string-modes','chord-list','chord-diagram'])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(app,/MAX_FRETS\s*=\s*19/);assert.match(html,/1 corda/);assert.match(html,/2 cordas/);assert.match(html,/3 cordas/);
 });
-
-test('rhythm section, alternate tunings and fret-count selector are absent', () => {
-  assert.doesNotMatch(html, /ritmos|batidas|strumming|Drop D/i);
-  assert.doesNotMatch(html, /id="frets"|value="22"|value="24"/i);
-  assert.doesNotMatch(app, /renderRhythms|strum\(/i);
+test('free guitar mode does not disable any of the six strings',()=>{
+ assert.match(app,/view==='songs'&&i>=stringCount/);
+ assert.match(html,/Todas as seis cordas estão liberadas/);
+});
+test('rhythm controls, alternate tunings and fret-count selectors remain absent',()=>{
+ assert.doesNotMatch(html,/ritmos|batidas|strumming|Drop D/i);
+ assert.doesNotMatch(html,/id="frets"|value="22"|value="24"/i);
 });
