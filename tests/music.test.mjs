@@ -56,3 +56,10 @@ test('traditional melodies use grounded opening note contours', () => {
   assert.deepEqual(byTitle.get('Terezinha de Jesus').slice(0,7),[55,59,64,64,55,59,64]);
   assert.deepEqual(byTitle.get('Peixe Vivo').slice(0,7),[64,64,64,67,69,71,72]);
 });
+
+test('rests preserve their duration slot without receiving a fretboard position', () => {
+  const result = mapMelodyToPositions([60, 62, null, 64, 62], 1);
+  assert.equal(result.positions.length, 5);
+  assert.equal(result.positions[2], null);
+  assert.equal(result.positions[3].midi - result.positions[0].midi, 4);
+});
