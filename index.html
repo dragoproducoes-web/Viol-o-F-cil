@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171b18"><meta name="description" content="Aprenda violão: explore as notas do braço e pratique ritmos.">
+<title>Violão Fácil — Aprenda tocando</title>
+<style>
+:root{color-scheme:dark;--bg:#111612;--panel:#1b241d;--line:#39473a;--gold:#e5b85c;--muted:#aab7a9;--green:#9acb85}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#304431 0%,var(--bg) 58%);color:#f2f2e9;font:16px/1.45 system-ui,-apple-system,sans-serif;min-height:100vh}
+header{padding:24px 18px 16px;text-align:center}h1{font-size:clamp(27px,6vw,42px);margin:0;letter-spacing:-1.5px}h1 span{color:var(--gold)}header p{margin:6px 0 0;color:var(--muted)}
+main{max-width:1100px;margin:auto;padding:0 14px 44px}.tabs{display:flex;gap:8px;justify-content:center;margin:12px auto 20px}.tab{border:1px solid var(--line);background:#202a22;color:#dce6d9;padding:11px 20px;border-radius:999px;font-weight:700}.tab[aria-selected=true]{background:var(--gold);color:#1b1a12;border-color:var(--gold)}
+.panel{background:linear-gradient(145deg,#202a22,#171e19);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 16px 45px #0004}.hidden{display:none}.toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}.toolbar label{color:var(--muted);font-size:14px}.toolbar select,.toolbar button,.control{background:#111812;color:#f5f2e8;border:1px solid #4a5a4a;border-radius:10px;padding:9px 12px;font:inherit}
+.neck-wrap{overflow-x:auto;padding:4px 2px 12px;overscroll-behavior-x:contain}.neck{min-width:850px;display:grid;grid-template-columns:48px repeat(20,minmax(38px,1fr));gap:0;background:#80502d;border:7px solid #51321f;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 20px #24150b}
+.fret-label{height:28px;background:#252b25;color:#c7d0c4;text-align:center;font-size:11px;padding-top:5px;border-right:1px solid #4a554b}.string-label{display:flex;align-items:center;justify-content:center;background:#272d27;color:var(--gold);font-weight:800;border-top:1px solid #566052;font-size:13px}
+.cell{height:53px;position:relative;border-right:3px solid #d1b58a;border-top:1px solid #6e492d;background:linear-gradient(90deg,#8c5a35,#704426);padding:0;touch-action:manipulation}
+.cell:before{content:"";position:absolute;left:0;right:0;top:50%;height:var(--wire,2px);background:linear-gradient(#c7c9c0,#55564e 55%,#e2dfce);box-shadow:0 1px 2px #1b130c;transform:translateY(-50%);pointer-events:none}
+.cell.open{background:linear-gradient(90deg,#a16c42,#80502f)}.cell:after{content:attr(data-note);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;width:27px;height:27px;display:grid;place-items:center;background:#f1d28b;color:#241a10;font-size:11px;font-weight:900;opacity:0;pointer-events:none}
+.cell.show:after{opacity:1}.cell:active{background:#c28b4d}.cell:focus-visible{outline:3px solid white;z-index:2}
+.fret-dot{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);color:#e9d3aa;font-size:10px;pointer-events:none}
+.legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:12px}.legend strong{color:var(--gold)}
+.note-readout{text-align:center;min-height:50px;margin:12px 0;color:var(--muted)}.note-readout b{font-size:26px;color:var(--gold);margin-right:8px}
+.rhythms{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.rhythm{background:#151d17;border:1px solid var(--line);border-radius:14px;padding:15px}.rhythm h3{margin:0 0 5px}.rhythm p{color:var(--muted);font-size:13px;margin:0 0 12px}.pattern{display:flex;gap:5px;justify-content:center;margin:12px 0}.beat{border-radius:7px;background:#29362b;padding:9px 5px;flex:1;text-align:center;font-weight:800;color:var(--gold)}.beat small{display:block;color:#d3dbd0;font-size:10px;font-weight:500}.rhythm button{width:100%;border:0;border-radius:9px;padding:10px;background:var(--gold);font-weight:800;color:#17170f}
+.rhythm button.stop{background:#7b8e7c}.tempo{display:flex;gap:12px;align-items:center;justify-content:center;margin:16px}.tempo input{accent-color:var(--gold);width:min(50vw,260px)}.tempo strong{color:var(--gold);min-width:65px}
+footer{text-align:center;color:#879487;font-size:12px;padding:18px}
+@media(max-width:560px){header{padding-top:17px}.panel{padding:12px}.toolbar{gap:8px}.neck{min-width:790px}.cell{height:48px}}
+</style></head>
+<body>
+<header><h1>Violão <span>Fácil</span></h1><p>Aprenda as notas. Descubra os ritmos. Toque de verdade.</p></header>
+<main>
+<nav class="tabs" aria-label="Seções"><button class="tab" aria-selected="true" data-tab="braco">🎸 Braço do violão</button><button class="tab" aria-selected="false" data-tab="ritmos">🥁 Batidas e ritmos</button></nav>
+<section class="panel" id="braco">
+<div class="toolbar"><label>Afinação <select id="tuning"><option value="standard">Padrão — E A D G B E</option><option value="dropd">Drop D — D A D G B E</option></select></label><label><input type="checkbox" id="showNotes"> Mostrar nomes das notas</label><label>Casas <select id="frets"><option>19</option><option>12</option><option>22</option><option>24</option></select></label></div>
+<div class="neck-wrap"><div class="neck" id="neck" aria-label="Braço do violão interativo"></div></div>
+<div class="note-readout" id="readout">Toque em qualquer casa para ouvir a nota.</div>
+<div class="legend"><span>Afinação padrão: <strong>E A D G B E</strong></span><span>Casa 0 = corda solta</span><span>Deslize para ver as casas mais altas →</span></div>
+</section>
+<section class="panel hidden" id="ritmos">
+<h2>Explore as batidas</h2><p style="color:var(--muted)">Ouça os movimentos e acompanhe a direção da mão. D = para baixo · U = para cima.</p>
+<div class="tempo"><label for="bpm">Andamento</label><input id="bpm" type="range" min="55" max="180" value="90"><strong id="bpmText">90 BPM</strong></div>
+<div class="rhythms" id="rhythms"></div>
+</section>
+</main><footer>Violão Fácil · Feito para aprender tocando</footer>
+<script>
+const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const tunings={standard:[40,45,50,55,59,64],dropd:[38,45,50,55,59,64]};
+const strings=['E (1ª)','B (2ª)','G (3ª)','D (4ª)','A (5ª)','E (6ª)'];
+let audio,active=null,loopTimer=null,step=0;
+function ctx(){if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();return audio}
+function pluck(midi,duration=1.7,velocity=0.8){const c=ctx(),t=c.currentTime,f=440*Math.pow(2,(midi-69)/12),out=c.createGain(),filter=c.createBiquadFilter();filter.type='lowpass';filter.frequency.value=Math.min(9000,f*7);filter.Q.value=.65;out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(.22*velocity,t+.008);out.gain.exponentialRampToValueAtTime(.0001,t+duration);filter.connect(out);out.connect(c.destination);
+const osc=c.createOscillator(),body=c.createOscillator(),g=c.createGain();osc.type='triangle';osc.frequency.value=f;body.type='sine';body.frequency.value=f*2;g.gain.value=.20;osc.connect(filter);body.connect(g);g.connect(filter);osc.start(t);body.start(t);osc.stop(t+duration);body.stop(t+duration);
+const n=Math.floor(c.sampleRate*.035),buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=c.createBufferSource(),ng=c.createGain();src.buffer=buf;ng.gain.setValueAtTime(.13*velocity,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.045);src.connect(ng);ng.connect(filter);src.start(t);src.stop(t+.05)}
+function renderNeck(){const el=document.getElementById('neck'),count=+document.getElementById('frets').value,base=tunings[document.getElementById('tuning').value];el.innerHTML='';const blank=document.createElement('div');blank.className='fret-label';blank.textContent='';el.append(blank);for(let f=0;f<=count;f++){const x=document.createElement('div');x.className='fret-label';x.textContent=f===0?'Solta':f;el.append(x)}
+base.slice().reverse().forEach((m,i)=>{const label=document.createElement('div');label.className='string-label';label.textContent=strings.slice().reverse()[i];el.append(label);for(let f=0;f<=count;f++){const midi=m+f,note=names[midi%12],b=document.createElement('button');b.className='cell'+(f===0?' open':'');b.style.setProperty('--wire',(1+i*.48)+'px');b.dataset.note=note;b.setAttribute('aria-label',strings.slice().reverse()[i]+', casa '+f+', nota '+note);b.addEventListener('click',()=>{pluck(midi);document.getElementById('readout').innerHTML='<b>'+note+'</b> '+(Math.floor(midi/12)-1)+'ª oitava · '+strings.slice().reverse()[i]+' · casa '+f});if([3,5,7,9,12,15,17,19,21,24].includes(f)){const dot=document.createElement('span');dot.className='fret-dot';dot.textContent='●';b.append(dot)}el.append(b)}});updateNotes()}
+function updateNotes(){document.querySelectorAll('.cell').forEach(x=>x.classList.toggle('show',document.getElementById('showNotes').checked))}
+document.getElementById('showNotes').addEventListener('change',updateNotes);document.getElementById('frets').addEventListener('change',renderNeck);document.getElementById('tuning').addEventListener('change',renderNeck);
+const patterns=[{name:'Pop básico',desc:'Uma batida constante para acompanhar canções.',seq:['D','D','U','U','D','U']},{name:'Balada',desc:'Leve e espaçada, ótima para começar.',seq:['D','—','D','U','—','U']},{name:'Reggae',desc:'Acento nos contratempos.',seq:['—','U','—','U']},{name:'Valsa',desc:'Três tempos: baixo e duas batidas.',seq:['D','U','U']},{name:'Sertanejo',desc:'Alternância marcada e fluida.',seq:['D','D','U','D','U','D','U','U']}];
+function strum(dir){const c=ctx(),t=c.currentTime,base=dir==='D'?[64,59,55,50,45,40]:[40,45,50,55,59,64];base.forEach((m,i)=>setTimeout(()=>pluck(m,.65,dir==='D'?.55:.4),i* (dir==='D'?24:20)))}
+function renderRhythms(){const root=document.getElementById('rhythms');root.innerHTML='';patterns.forEach((p,i)=>{const card=document.createElement('article');card.className='rhythm';card.innerHTML='<h3>'+p.name+'</h3><p>'+p.desc+'</p><div class="pattern">'+p.seq.map((s,j)=>'<div class="beat">'+(s==='D'?'↓':s==='U'?'↑':'·')+'<small>'+(j+1)+'</small></div>').join('')+'</div><button data-index="'+i+'">▶ Ouvir batida</button>';card.querySelector('button').onclick=()=>toggle(i,card.querySelector('button'));root.append(card)})}
+function toggle(i,btn){if(active===i){stop();return}stop();active=i;step=0;btn.textContent='■ Parar';btn.classList.add('stop');const run=()=>{if(active!==i)return;const p=patterns[i],s=p.seq[step%p.seq.length];if(s!=='—')strum(s);step++;loopTimer=setTimeout(run,60000/ +document.getElementById('bpm').value/2)};run();document.querySelectorAll('.rhythm button').forEach((b,j)=>{if(j!==i){b.textContent='▶ Ouvir batida';b.classList.remove('stop')}})}
+function stop(){if(loopTimer)clearTimeout(loopTimer);active=null;document.querySelectorAll('.rhythm button').forEach(b=>{b.textContent='▶ Ouvir batida';b.classList.remove('stop')})}
+document.getElementById('bpm').oninput=e=>document.getElementById('bpmText').textContent=e.target.value+' BPM';
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{stop();document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('main section').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))});
+renderNeck();renderRhythms();
+</script></body></html>
