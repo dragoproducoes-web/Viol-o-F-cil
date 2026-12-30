@@ -116,3 +116,5 @@ footer { max-width: 1240px; margin: auto; padding: 20px 28px 35px; display: flex
 .chord-grid-cell:nth-child(6n){border-right:1px solid #c7b69b}
 .chord-grid-cell b{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#fff;font-size:13px;z-index:1;box-shadow:0 1px 3px #3335}
 .chord-grid-foot{padding-top:7px;color:var(--muted);font-size:10px}
+
+.barre-marker{align-self:center;height:9px;margin:0 4px;border-radius:8px;background:#d59b49;border:2px solid #fff;box-shadow:0 1px 3px #24180f88;z-index:2;pointer-events:none}

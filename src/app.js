@@ -41,6 +41,13 @@ function renderChordInfo(){
   if(f===fret){const dot=document.createElement('b');dot.textContent=selectedChord.fingers[i]||'•';cell.append(dot);}
   grid.append(cell);
  });
+ if(selectedChord.barre){
+  const bar=document.createElement('div');bar.className='barre-marker';
+  bar.style.gridColumn=(selectedChord.barre.fromString+1)+' / '+(selectedChord.barre.toString+2);
+  bar.style.gridRow=String(selectedChord.barre.fret-first+1);
+  bar.setAttribute('aria-label','Pestana na casa '+selectedChord.barre.fret);
+  grid.append(bar);
+ }
  ui.chordDiagram.append(grid);
  const foot=document.createElement('div');foot.className='chord-grid-foot';
  selectedChord.frets.forEach((f,i)=>{const cell=document.createElement('small');cell.textContent=STRINGS[i][2];foot.append(cell);});
