@@ -20,7 +20,7 @@ export const SONGS = Object.freeze([
       [67,1],[67,1],[67,1],[62,1],[64,1],[64,1],[62,2]],
     'Canção infantil tradicional de domínio público; arranjo instrumental didático.'),
   makeSong('ciranda', 'Ciranda, Cirandinha', 'Brasil', 'Começando', 'Cantiga de roda brasileira em uma melodia para tocar no braço.',
-    [[71,1],[67,1],[65,1],[62,1],[64,1],[60,1],[62,1],[59,1],[60,2],[67,1],[60,1],[60,2], null,
+    [[71,1],[67,1],[65,1],[62,1],[64,1],[60,1],[62,1],[59,1],[60,2], null, [67,1],[60,1],[60,2],
       [71,1],[67,1],[65,1],[62,1],[64,1],[60,1],[62,1],[59,1],[60,2],[67,1],[60,1],[60,2]],
     'Cantiga folclórica brasileira de transmissão oral; versão melódica didática.'),
   makeSong('teresinha', 'Terezinha de Jesus', 'Brasil', 'Praticando', 'Uma cantiga tradicional brasileira em tom menor.',
