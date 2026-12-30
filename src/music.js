@@ -3,7 +3,7 @@ const NOTE_NAMES = Object.freeze(['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G
 
 function makeSong(id, title, region, level, description, sequence, source) {
   return Object.freeze({ id, title, region, level, description, source,
-    notes: Object.freeze(sequence.map(pair => Object.freeze({ midi: pair[0], beats: pair[1] || 1 }))) });
+    notes: Object.freeze(sequence.map(pair => pair === null ? Object.freeze({ midi: null, beats: 1 }) : Object.freeze({ midi: pair[0], beats: pair[1] || 1 }))) });
 }
 
 export const SONGS = Object.freeze([
@@ -20,7 +20,7 @@ export const SONGS = Object.freeze([
       [64,1],[64,1],[64,1],[60,1],[62,1],[62,1],[60,2]],
     'Canção infantil tradicional de domínio público; arranjo instrumental didático.'),
   makeSong('ciranda', 'Ciranda, Cirandinha', 'Brasil', 'Começando', 'Cantiga de roda brasileira em uma melodia para tocar no braço.',
-    [[71,1],[67,1],[65,1],[62,1],[64,1],[60,1],[62,1],[59,1],[60,2],[67,1],[60,1],[60,2],
+    [[71,1],[67,1],[65,1],[62,1],[64,1],[60,1],[62,1],[59,1],[60,2],[67,1],[60,1],[60,2], null,
       [71,1],[67,1],[65,1],[62,1],[64,1],[60,1],[62,1],[59,1],[60,2],[67,1],[60,1],[60,2]],
     'Cantiga folclórica brasileira de transmissão oral; versão melódica didática.'),
   makeSong('teresinha', 'Terezinha de Jesus', 'Brasil', 'Praticando', 'Uma cantiga tradicional brasileira em tom menor.',
@@ -54,15 +54,17 @@ export function noteName(midi) {
 
 export function mapMelodyToPositions(notes, stringCount, maxFret = 19) {
   if (!Number.isInteger(stringCount) || stringCount < 1 || stringCount > 3) throw new RangeError('string count must be 1, 2 or 3');
-  if (!Array.isArray(notes) || notes.length === 0 || notes.some(note => !Number.isInteger(note) || note < 0)) {
-    throw new TypeError('melody must contain at least one valid MIDI note');
+  if (!Array.isArray(notes) || notes.length === 0 || notes.some(note => note !== null && (!Number.isInteger(note) || note < 0))) {
+    throw new TypeError('melody must contain valid MIDI notes or null rests');
   }
+  const soundingNotes = notes.filter(note => note !== null);
+  if (soundingNotes.length === 0) throw new TypeError('melody must contain at least one sounding note');
   if (!Number.isInteger(maxFret) || maxFret < 1 || maxFret > 19) throw new RangeError('maxFret must be between 1 and 19');
   const enabledOpenNotes = STRING_OPEN_MIDI.slice(0, stringCount);
   const lowPitch = Math.min(...enabledOpenNotes);
   const highPitch = STRING_OPEN_MIDI[0] + maxFret;
-  const sourceLow = Math.min(...notes);
-  const sourceHigh = Math.max(...notes);
+  const sourceLow = Math.min(...soundingNotes);
+  const sourceHigh = Math.max(...soundingNotes);
   const minShift = lowPitch - sourceLow;
   const maxShift = highPitch - sourceHigh;
   if (maxShift < minShift) throw new RangeError('melody range cannot fit on the selected strings');
@@ -71,6 +73,7 @@ export function mapMelodyToPositions(notes, stringCount, maxFret = 19) {
   const positions = [];
   let previousString = -1;
   for (const sourceMidi of notes) {
+    if (sourceMidi === null) { positions.push(null); continue; }
     const midi = sourceMidi + transposeSemitones;
     const candidates = [];
     enabledOpenNotes.forEach((openMidi, stringIndex) => {
