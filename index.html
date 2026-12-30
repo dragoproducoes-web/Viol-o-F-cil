@@ -1,110 +1,21 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f6f4e9">
-  <meta name="description" content="Aprenda melodias no violão. Ouça, observe as cordas e toque cantigas populares.">
-  <title>Violão Fácil — Oficina do Som</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="#top" aria-label="Violão Fácil — início">
-      <span class="brand-mark" aria-hidden="true">♪</span>
-      <span>violão <strong>fácil</strong></span>
-    </a>
-    <span class="age-label">OFICINA DO SOM · 7–12 ANOS</span>
-  </header>
-  <main id="top">
-    <section class="welcome" aria-labelledby="page-title">
-      <div class="welcome-copy">
-        <p class="eyebrow">SEU PRIMEIRO SOM COMEÇA AQUI</p>
-        <h1 id="page-title">Vamos tocar<br><span>uma melodia?</span></h1>
-        <p>Escolha uma música, veja onde os dedos passeiam e toque junto com o violão.</p>
-        <div class="welcome-badges"><span>🎵 Ouça</span><span>👀 Descubra</span><span>🎸 Toque</span></div>
-      </div>
-      <div class="welcome-doodle" aria-hidden="true"><span class="spark spark-one">✦</span><span class="spark spark-two">♪</span><span class="doodle-note">Cada nota<br>é uma descoberta!</span></div>
-    </section>
-    <section class="instrument-section" aria-labelledby="guitar-title">
-      <div class="section-heading"><div><p class="eyebrow">CONHEÇA SEU INSTRUMENTO</p><h2 id="guitar-title">Este é um violão 🎸</h2></div><p>O som sai das cordas e vibra dentro do corpo.</p></div>
-      <div class="guitar-card">
-        <svg id="guitar-map" class="guitar-illustration" viewBox="0 0 1040 320" role="img" aria-labelledby="guitar-svg-title guitar-svg-desc">
-          <title id="guitar-svg-title">Desenho de um violão acústico visto de frente</title>
-          <desc id="guitar-svg-desc">O desenho mostra a cabeça com seis tarraxas, braço com seis cordas, corpo de madeira, boca com roseta e ponte.</desc>
-          <defs>
-            <linearGradient id="woodBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6a95f"/><stop offset=".55" stop-color="#bd6f3d"/><stop offset="1" stop-color="#99512f"/></linearGradient>
-            <linearGradient id="woodNeck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a633e"/><stop offset="1" stop-color="#633b2b"/></linearGradient>
-            <linearGradient id="fingerboard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e4938"/><stop offset="1" stop-color="#3c3028"/></linearGradient>
-            <filter id="guitarShadow" x="-20%" y="-30%" width="140%" height="170%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#51402f" flood-opacity=".18"/></filter>
-          </defs>
-          <path d="M735 92 C680 48 623 69 601 119 C587 151 604 171 619 181 C603 192 583 216 595 252 C614 311 687 311 729 273 C772 313 850 307 871 251 C886 212 864 190 847 180 C865 164 878 139 858 107 C830 63 770 55 735 92Z" fill="url(#woodBody)" stroke="#75442d" stroke-width="8" filter="url(#guitarShadow)"/>
-          <path d="M735 92 C695 64 648 82 630 119 C617 144 633 163 650 176 C632 190 612 213 628 247 C646 283 696 293 729 260 C762 293 822 286 840 246 C853 216 834 191 818 179 C837 161 852 142 836 115 C813 78 768 68 735 92Z" fill="none" stroke="#f2c27c" stroke-width="4" opacity=".8"/>
-          <path id="neck" d="M235 124 L640 124 L640 220 L235 220Z" fill="url(#woodNeck)" stroke="#5e3929" stroke-width="6"/>
-          <path d="M238 132 L638 132 L638 212 L238 212Z" fill="url(#fingerboard)" stroke="#372b24" stroke-width="3"/>
-          <g stroke="#d9c9a5" stroke-width="2.4" opacity=".95"><path d="M300 132V212 M357 132V212 M409 132V212 M456 132V212 M498 132V212 M537 132V212 M572 132V212 M603 132V212"/></g>
-          <g fill="#efe0bd" opacity=".75"><circle cx="409" cy="172" r="5"/><circle cx="498" cy="172" r="5"/><circle cx="572" cy="172" r="5"/><circle cx="603" cy="172" r="5"/></g>
-          <path id="bridge" d="M775 205 Q810 198 841 205 L841 225 Q808 232 775 225Z" fill="#49352c" stroke="#2e2924" stroke-width="3"/>
-          <path d="M783 210 Q808 215 833 210" stroke="#e5d3b3" stroke-width="5"/>
-          <circle cx="735" cy="177" r="47" fill="#d8a15a" stroke="#8b4d2e" stroke-width="6"/>
-          <circle cx="735" cy="177" r="39" fill="none" stroke="#f7d99c" stroke-width="3" stroke-dasharray="4 3"/>
-          <circle id="soundhole" cx="735" cy="177" r="31" fill="#302a26" stroke="#e9c17b" stroke-width="3"/>
-          <circle id="rosette" cx="735" cy="177" r="26" fill="none" stroke="#b77a45" stroke-width="2"/>
-          <path id="headstock" d="M80 108 Q67 108 58 125 L43 164 Q36 181 52 191 L94 215 Q112 224 124 207 L158 153 L145 115Z" fill="url(#woodNeck)" stroke="#4d3328" stroke-width="6"/>
-          <path d="M109 120 L245 132 L245 212 L107 205" fill="url(#woodNeck)" stroke="#4d3328" stroke-width="5"/>
-          <path d="M82 121 L135 148 L103 202" fill="none" stroke="#c79562" stroke-width="3" opacity=".7"/>
-          <g id="tuning-pegs" stroke="#d6d8d1" stroke-width="5" fill="#f0f1e9">
-            <path d="M66 132L30 112 M58 155L20 142 M51 179L18 180 M131 133L166 116 M143 159L180 149 M132 187L168 195"/>
-            <circle cx="28" cy="111" r="8"/><circle cx="19" cy="141" r="8"/><circle cx="17" cy="180" r="8"/><circle cx="166" cy="115" r="8"/><circle cx="180" cy="149" r="8"/><circle cx="168" cy="195" r="8"/>
-          </g>
-          <g stroke-linecap="round">
-            <path d="M92 130L808 211" stroke="#e9e3ce" stroke-width="1.5"/><path d="M99 146L808 214" stroke="#d8d0be" stroke-width="1.7"/>
-            <path d="M106 162L808 217" stroke="#e7dfca" stroke-width="2"/><path d="M112 178L808 220" stroke="#d2c8b4" stroke-width="2.2"/>
-            <path d="M118 192L808 223" stroke="#e8e1d0" stroke-width="2.5"/><path d="M124 205L808 226" stroke="#c9bda7" stroke-width="2.8"/>
-          </g>
-          <g class="guitar-labels" font-family="system-ui,sans-serif" font-size="15" font-weight="800">
-            <path d="M65 68L91 112" stroke="#2e775e" stroke-width="2.5"/><rect x="4" y="36" width="122" height="31" rx="15" fill="#d5eee1"/><text x="65" y="57" text-anchor="middle" fill="#225b49">TARRAXAS</text>
-            <path d="M366 75L366 126" stroke="#2e775e" stroke-width="2.5"/><rect x="317" y="42" width="100" height="31" rx="15" fill="#d5eee1"/><text x="367" y="63" text-anchor="middle" fill="#225b49">BRAÇO</text>
-            <path d="M735 68L735 129" stroke="#2e775e" stroke-width="2.5"/><rect x="672" y="36" width="126" height="31" rx="15" fill="#d5eee1"/><text x="735" y="57" text-anchor="middle" fill="#225b49">BOCA + ROSETA</text>
-            <path d="M898 251L842 218" stroke="#2e775e" stroke-width="2.5"/><rect x="890" y="248" width="105" height="31" rx="15" fill="#d5eee1"/><text x="942" y="269" text-anchor="middle" fill="#225b49">PONTE</text>
-            <path d="M917 114L855 135" stroke="#2e775e" stroke-width="2.5"/><rect x="899" y="81" width="130" height="31" rx="15" fill="#ffe5c7"/><text x="964" y="102" text-anchor="middle" fill="#874a2b">CORPO</text>
-          </g>
-        </svg>
-        <div class="guitar-caption"><span><i class="dot dot-wood"></i> Cabeça: onde ficam as tarraxas.</span><span><i class="dot dot-blue"></i> Braço: onde ficam as casas e cordas.</span><span><i class="dot dot-coral"></i> Boca, roseta e ponte: partes do corpo que ajudam o som.</span></div>
-      </div>
-    </section>
-
-    <section class="learning-layout" aria-label="Aprenda uma melodia">
-      <div class="song-panel panel-card">
-        <div class="section-heading compact"><div><p class="eyebrow">PRIMEIRO, ESCOLHA</p><h2>Qual música vamos tocar?</h2></div></div>
-        <div id="song-list" class="song-list" aria-label="Lista de músicas"></div>
-        <div class="player-controls">
-          <label class="speed-control" for="speed">Velocidade <select id="speed"><option value="76">Devagar</option><option value="96" selected>Tranquila</option><option value="116">Um pouquinho mais rápido</option></select></label>
-          <div class="button-row"><button id="play-song" class="button button-primary">▶ Ouvir e ver</button><button id="stop-song" class="button button-secondary" disabled>■ Parar</button></div>
-          <p id="sound-status" class="sound-status" role="status" aria-live="polite">Toque em uma nota ou em “Ouvir e ver” para ativar o som.</p>
-        </div>
-      </div>
-      <div class="practice-panel panel-card">
-        <div class="section-heading compact"><div><p class="eyebrow">AGORA É SUA VEZ</p><h2>Vamos encontrar as notas!</h2></div></div>
-        <p class="instruction">Escolha quantas cordas quer usar. Comece com uma só e vá descobrindo outras.</p>
-        <div id="string-modes" class="string-modes" role="group" aria-label="Quantidade de cordas para praticar">
-          <button class="mode-button" data-strings="1" aria-pressed="true">1 corda</button><button class="mode-button" data-strings="2" aria-pressed="false">2 cordas</button><button class="mode-button" data-strings="3" aria-pressed="false">3 cordas</button>
-        </div>
-        <div class="current-note" aria-live="polite"><span class="note-orb" id="note-orb">♪</span><div><span class="note-label">NOTA QUE ESTÁ TOCANDO</span><strong id="current-note">Vamos começar!</strong><small id="current-position">Escolha uma música ou toque no braço.</small></div></div>
-      </div>
-    </section>
-
-    <section class="fretboard-section panel-card" aria-labelledby="fretboard-title">
-      <div class="section-heading fret-heading"><div><p class="eyebrow">MAPA DAS CORDAS</p><h2 id="fretboard-title">O braço do violão</h2></div><p>Casa 0 é a <strong>corda solta</strong>. Toque nos espaços para ouvir cada nota.</p></div>
-      <div class="string-guide" aria-hidden="true"><span>CORDAS</span><span>MAIS AGUDA</span><span>MAIS GRAVE</span></div>
-      <div class="fretboard-scroll" tabindex="0" aria-label="Deslize horizontalmente para percorrer as casas do violão"><div id="fretboard" class="fretboard" aria-label="Seis cordas e dezenove casas do violão"></div></div>
-      <div class="fret-legend"><span><i class="legend-open"></i> 0 · corda solta</span><span><i class="legend-active"></i> Nota da música</span><span><i class="legend-muted"></i> Corda fora do exercício</span></div>
-    </section>
-
-    <section class="how-to panel-card"><div class="how-icon" aria-hidden="true">🌟</div><div><h2>Um passo de cada vez</h2><p>Escute a música inteira. Depois, observe as bolinhas iluminadas e tente encontrar as mesmas notas. Não precisa correr: aprender música é brincar de descobrir.</p></div></section>
-  </main>
-  <footer>Violão Fácil · Oficina do Som <span>Feito para aprender melodias, uma nota de cada vez.</span></footer>
-  <audio id="ios-audio" playsinline aria-hidden="true"></audio>
-  <script type="module" src="src/app.js"></script>
-</body>
-</html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f4e9"><meta name="description" content="Aprenda músicas, explore o violão livre e descubra acordes."><title>Violão Fácil — Oficina do Som</title><link rel="stylesheet" href="styles.css"></head>
+<body><header class="site-header"><a class="brand" href="#top" aria-label="Violão Fácil início"><span class="brand-mark">♪</span><span>violão <strong>fácil</strong></span></a><span class="age-label">OFICINA DO SOM · 7–12 ANOS</span></header>
+<main id="top"><section class="welcome"><div class="welcome-copy"><p class="eyebrow">SEU PRIMEIRO SOM COMEÇA AQUI</p><h1>Descubra o som<br><span>do seu violão!</span></h1><p>Escolha uma música, explore cada corda ou aprenda um acorde. O instrumento é seu.</p><div class="welcome-badges"><span>🎵 Músicas</span><span>🎸 Toque livre</span><span>🎼 Acordes</span></div></div><div class="welcome-doodle" aria-hidden="true">🎸</div></section>
+<section class="instrument-section" aria-labelledby="guitar-title"><div class="section-heading"><div><p class="eyebrow">CONHEÇA SEU INSTRUMENTO</p><h2 id="guitar-title">Este é um violão acústico</h2></div><p>As cordas vibram e o corpo de madeira ajuda a projetar o som.</p></div><div class="guitar-card"><svg id="guitar-map" class="guitar-illustration" viewBox="0 0 1040 330" role="img" aria-labelledby="guitar-svg-title guitar-svg-desc"><title id="guitar-svg-title">Violão acústico visto de frente</title><desc id="guitar-svg-desc">Corpo de madeira com cintura, boca circular e roseta, ponte, braço com seis cordas e cabeça com seis tarraxas.</desc><defs><linearGradient id="bodyWood" x2="1" y2="1"><stop stop-color="#e9bd79"/><stop offset=".55" stop-color="#b66b3b"/><stop offset="1" stop-color="#75432d"/></linearGradient><linearGradient id="neckWood" x2="0" y2="1"><stop stop-color="#805638"/><stop offset="1" stop-color="#39271f"/></linearGradient><linearGradient id="topWood" x2="1" y2="1"><stop stop-color="#d99550"/><stop offset="1" stop-color="#99532f"/></linearGradient></defs>
+<path d="M250 160 C208 98 145 87 105 121 C57 162 78 218 123 235 C83 268 99 322 153 333 C194 342 228 323 250 292 C272 323 306 342 347 333 C401 322 417 268 377 235 C422 218 443 162 395 121 C355 87 292 98 250 160Z" transform="translate(0,-25)" fill="url(#bodyWood)" stroke="#633b28" stroke-width="7"/>
+<path d="M250 144 C214 100 161 99 128 127 C90 161 105 204 148 228 C113 254 126 294 163 304 C198 314 229 291 250 263 C271 291 302 314 337 304 C374 294 387 254 352 228 C395 204 410 161 372 127 C339 99 286 100 250 144Z" fill="none" stroke="#f1cf91" stroke-width="4"/>
+<circle id="soundhole" cx="250" cy="210" r="51" fill="#d7a35f" stroke="#74442d" stroke-width="7"/><circle id="rosette" cx="250" cy="210" r="42" fill="none" stroke="#f5d99c" stroke-width="4" stroke-dasharray="5 3"/><circle cx="250" cy="210" r="34" fill="#211d1a" stroke="#b77b46" stroke-width="4"/>
+<path id="bridge" d="M190 253 Q250 245 310 253 L310 272 Q250 281 190 272Z" fill="#352720" stroke="#201b18" stroke-width="3"/><path d="M202 257Q250 264 298 257" stroke="#eee1c5" stroke-width="5"/>
+<path id="neck" d="M275 172 L820 172 L820 246 L275 246Z" fill="url(#neckWood)" stroke="#35251e" stroke-width="5"/><path d="M285 179 L815 179 L815 239 L285 239Z" fill="#342b25" stroke="#b88b5d" stroke-width="2"/>
+<g stroke="#cbb99b" stroke-width="3"><path d="M340 180V239M392 180V239M440 180V239M485 180V239M527 180V239M566 180V239M602 180V239M635 180V239M665 180V239M692 180V239M717 180V239M740 180V239M760 180V239M778 180V239M794 180V239"/></g>
+<path id="headstock" d="M820 160 Q865 145 902 162 L938 194 L927 247 L864 255 Q843 254 835 235Z" fill="url(#neckWood)" stroke="#38261d" stroke-width="5"/><path d="M854 174L914 187L907 239L855 242Z" fill="#493329" stroke="#c69a68" stroke-width="2"/>
+<g id="tuning-pegs" fill="#d8d9d4" stroke="#55534d" stroke-width="3"><path d="M855 175L843 145M872 172L865 139M889 178L891 145M860 242L846 272M880 245L877 278M902 242L911 273"/><circle cx="842" cy="143" r="8"/><circle cx="864" cy="137" r="8"/><circle cx="892" cy="143" r="8"/><circle cx="846" cy="274" r="8"/><circle cx="877" cy="280" r="8"/><circle cx="912" cy="275" r="8"/></g>
+<g stroke-linecap="round"><path d="M850 182L300 255" stroke="#e9e1d1" stroke-width="1.5"/><path d="M854 194L300 258" stroke="#cfc6b4" stroke-width="1.7"/><path d="M858 206L300 261" stroke="#eee4d1" stroke-width="2"/><path d="M861 218L300 264" stroke="#c9bda9" stroke-width="2.3"/><path d="M864 230L300 267" stroke="#eee4d1" stroke-width="2.6"/><path d="M866 242L300 270" stroke="#c9bda9" stroke-width="3"/></g>
+<g font-family="system-ui,sans-serif" font-size="14" font-weight="800" fill="#245a46"><text x="40" y="42">CORPO</text><path d="M85 47L135 122" stroke="#2e775e" stroke-width="2"/><text x="250" y="35">BOCA + ROSETA</text><path d="M280 42L260 154" stroke="#2e775e" stroke-width="2"/><text x="530" y="105">BRAÇO E CASAS</text><path d="M590 110L590 171" stroke="#2e775e" stroke-width="2"/><text x="850" y="42">CABEÇA E TARRAXAS</text><path d="M900 49L890 150" stroke="#2e775e" stroke-width="2"/><text x="70" y="315">PONTE</text><path d="M120 300L200 268" stroke="#2e775e" stroke-width="2"/></g></svg><div class="guitar-caption"><span>● Corpo e boca: ajudam a projetar o som.</span><span>● Braço: casas e seis cordas.</span><span>● Cabeça: seis tarraxas para afinar.</span></div></div></section>
+<nav id="main-tabs" class="main-tabs" aria-label="Escolha uma atividade"><button data-view="songs" aria-pressed="true">🎵 Músicas</button><button data-view="free" aria-pressed="false">🎸 Violão Livre</button><button data-view="chords" aria-pressed="false">🎼 Acordes</button></nav>
+<section id="songs-view" class="view-panel"><div class="learning-layout"><div class="song-panel panel-card"><div class="section-heading compact"><div><p class="eyebrow">ESCOLHA UMA CANÇÃO</p><h2>O que vamos tocar?</h2></div></div><div id="song-list" class="song-list"></div><div class="player-controls"><label class="speed-control" for="speed">Velocidade <select id="speed"><option value="76">Devagar</option><option value="96" selected>Tranquila</option><option value="116">Um pouquinho mais rápido</option></select></label><div class="button-row"><button id="play-song" class="button button-primary">▶ Ouvir e ver</button><button id="stop-song" class="button button-secondary" disabled>■ Parar</button></div><p id="sound-status" class="sound-status" role="status" aria-live="polite">Toque em uma nota para ativar o som.</p></div></div><div class="practice-panel panel-card"><p class="eyebrow">COMECE DEVAGAR</p><h2>Quantas cordas?</h2><p class="instruction">As músicas podem usar de uma a três cordas agudas. Depois experimente tocar sozinho.</p><div id="string-modes" class="string-modes"><button class="mode-button" data-strings="1" aria-pressed="true">1 corda</button><button class="mode-button" data-strings="2" aria-pressed="false">2 cordas</button><button class="mode-button" data-strings="3" aria-pressed="false">3 cordas</button></div><div class="current-note"><span class="note-orb" id="note-orb">♪</span><div><span class="note-label">NOTA ATUAL</span><strong id="current-note">Vamos começar!</strong><small id="current-position">Escolha uma música.</small></div></div></div></div></section>
+<section id="free-view" class="view-panel" hidden><div class="panel-card mode-intro"><p class="eyebrow">SEM PARTITURA, SEM LIMITES</p><h2>Seu violão, suas descobertas!</h2><p>Toque em qualquer uma das seis cordas e em qualquer casa, da corda solta até a casa 19.</p><p id="free-hint">Todas as seis cordas estão liberadas.</p></div></section>
+<section id="chords-view" class="view-panel" hidden><div class="panel-card chords-panel"><p class="eyebrow">24 ACORDES ESSENCIAIS</p><h2>Escolha um acorde maior ou menor</h2><div class="chord-layout"><div id="chord-list" class="chord-list" aria-label="Dicionário de acordes"></div><div class="chord-detail"><h3 id="chord-name">C maior</h3><p id="chord-info"></p><div id="chord-diagram" class="chord-diagram"></div><button id="play-chord" class="button button-primary">♫ Ouvir acorde</button></div></div></div></section>
+<section class="fretboard-section panel-card"><div class="section-heading fret-heading"><div><p class="eyebrow">MAPA DAS CORDAS</p><h2>O braço do violão</h2></div><p>Casa 0 é a <strong>corda solta</strong>. Toque para ouvir.</p></div><div class="string-guide"><span>CORDAS</span><span>CASAS 0–19 · DESLIZE PARA O LADO</span></div><div class="fretboard-scroll" tabindex="0" aria-label="Deslize para percorrer as casas"><div id="fretboard" class="fretboard"></div></div><div class="fret-legend"><span>🟡 Nota da música ou posição do acorde</span><span>⚪ Corda solta</span><span>As seis cordas ficam disponíveis no Violão Livre.</span></div></section>
+<section class="how-to panel-card"><div class="how-icon">🌟</div><div><h2>Aprender é experimentar</h2><p>Ouça, observe, tente e repita. Não existe pressa: cada som novo é uma descoberta.</p></div></section></main><footer>Violão Fácil · Oficina do Som <span>Feito para aprender brincando com música.</span></footer><audio id="ios-audio" playsinline aria-hidden="true"></audio><script type="module" src="src/app.js"></script></body></html>
