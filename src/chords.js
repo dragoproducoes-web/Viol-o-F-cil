@@ -7,8 +7,8 @@ function shape(root,quality,form) {
  const base=ROOTS.indexOf(root), rootOffset=(base-(form==='E'?4:9)+12)%12;
  const template=form==='E'?(quality==='major'?E_MAJOR:E_MINOR):(quality==='major'?A_MAJOR:A_MINOR);
  const frets=template.map(f=>f<0?-1:f+rootOffset);
- const fingers=template.map((f,i)=>f<0?0:(f===0?1:(form==='E'?[0,0,1,3,2,0][i]:[0,1,2,3,0,0][i])));
- const barre=rootOffset>0?{fret:rootOffset,fromString:form==='E'?0:0,toString:form==='E'?5:4}:null;
+ const fingers=template.map((f,i)=>f<0||f===0&&rootOffset===0?0:(f===0?1:(form==='E'?[0,0,1,3,2,0][i]:[0,1,2,3,0,0][i])));
+ const barre=rootOffset>0?{fret:rootOffset,fromString:0,toString:form==='E'?5:4,finger:1}:null;
  const notes=frets.map((f,i)=>f<0?null:([64,59,55,50,45,40][i]+f));
  return {frets,fingers,barre,notes};
 }
