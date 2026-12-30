@@ -103,7 +103,10 @@ export class GuitarAudio {
     oscillator.type = 'triangle';
     oscillator.frequency.setValueAtTime(frequency, startAt);
     oscillator.connect(filter);
-    this.trackSource(oscillator);
+    this.trackSource(oscillator, () => {
+      try { filter.disconnect(); } catch { /* Voice already disconnected. */ }
+      try { voiceGain.disconnect(); } catch { /* Voice already disconnected. */ }
+    });
     oscillator.start(startAt);
     oscillator.stop(startAt + duration + 0.015);
 
@@ -116,7 +119,9 @@ export class GuitarAudio {
     overtoneGain.gain.exponentialRampToValueAtTime(0.0001, startAt + Math.min(0.42, duration));
     overtone.connect(overtoneGain);
     overtoneGain.connect(filter);
-    this.trackSource(overtone);
+    this.trackSource(overtone, () => {
+      try { overtoneGain.disconnect(); } catch { /* Overtone already disconnected. */ }
+    });
     overtone.start(startAt);
     overtone.stop(startAt + Math.min(0.44, duration + 0.015));
 
@@ -131,16 +136,23 @@ export class GuitarAudio {
     noiseGain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.035);
     noise.connect(noiseGain);
     noiseGain.connect(filter);
-    this.trackSource(noise);
+    this.trackSource(noise, () => {
+      try { noiseGain.disconnect(); } catch { /* Pluck noise already disconnected. */ }
+    });
     noise.start(startAt);
     noise.stop(startAt + 0.04);
     return { midi, frequency, duration };
   }
 
-  trackSource(source) {
+  trackSource(source, cleanup = () => {}) {
     this.activeSources.add(source);
-    source.addEventListener?.('ended', () => this.activeSources.delete(source), { once: true });
-    if (!source.addEventListener) source.onended = () => this.activeSources.delete(source);
+    const onEnded = () => {
+      this.activeSources.delete(source);
+      try { source.disconnect(); } catch { /* Source already disconnected. */ }
+      cleanup();
+    };
+    source.addEventListener?.('ended', onEnded, { once: true });
+    if (!source.addEventListener) source.onended = onEnded;
   }
 
   stopAll() {
