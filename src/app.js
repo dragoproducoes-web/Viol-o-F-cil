@@ -34,7 +34,8 @@ function renderChordInfo(){
  const head=document.createElement('div');head.className='chord-grid-head';
  selectedChord.frets.forEach(f=>{const cell=document.createElement('span');cell.textContent=f<0?'×':f===0?'○':'';head.append(cell);});
  ui.chordDiagram.append(head);
- const positiveFrets=selectedChord.frets.filter(f=>f>0);\n const first=positiveFrets.length?Math.min(...positiveFrets):1;
+ const positiveFrets=selectedChord.frets.filter(f=>f>0);
+ const first=positiveFrets.length?Math.min(...positiveFrets):1;
  const grid=document.createElement('div');grid.className='chord-grid';
  for(let fret=first;fret<first+5;fret++) selectedChord.frets.forEach((f,i)=>{
   const cell=document.createElement('div');cell.className='chord-grid-cell';
