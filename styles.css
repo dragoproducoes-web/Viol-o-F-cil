@@ -93,3 +93,18 @@ footer { max-width: 1240px; margin: auto; padding: 20px 28px 35px; display: flex
   footer { padding-inline: 16px; flex-direction: column; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+
+.main-tabs{display:flex;gap:10px;margin:30px 0 18px;position:sticky;top:0;z-index:5;padding:10px 0;background:rgba(246,244,233,.94);backdrop-filter:blur(12px)}
+.main-tabs button{flex:1;min-height:52px;border:1px solid var(--line);border-radius:15px;background:#fff;color:var(--ink);font-weight:900;font-size:15px}
+.main-tabs button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}
+.view-panel[hidden]{display:none!important}.mode-intro,.chords-panel{padding:24px;margin-bottom:18px}.mode-intro h2,.chords-panel h2{margin:4px 0 8px}.mode-intro p:not(.eyebrow){color:var(--muted)}
+.chord-layout{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(260px,1.2fr);gap:20px;margin-top:18px}
+.chord-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-content:start}
+.chord-choice{min-height:48px;border:1px solid var(--line);border-radius:12px;background:#fbfbf5;color:var(--ink);font-weight:900}
+.chord-choice[aria-pressed="true"]{background:var(--mint);border:2px solid var(--green)}
+.chord-detail{padding:18px;border:1px solid var(--line);border-radius:18px;background:#fffdf7}.chord-detail h3{margin:0;font-size:24px}.chord-detail p{color:var(--muted);font-size:13px}
+.chord-frets{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:18px 0 10px}
+.chord-frets span{display:grid;justify-items:center;gap:5px}.chord-frets b{width:39px;height:39px;display:grid;place-items:center;border:2px solid #b18a5c;border-radius:50%;background:#fff;font-size:17px}.chord-frets small{font-size:10px;color:var(--muted)}
+.finger-guide{font-size:12px!important;line-height:1.6}.guitar-illustration{min-height:0;max-width:100%}
+@media(max-width:700px){.main-tabs{gap:6px}.main-tabs button{font-size:12px;min-height:48px;padding:6px}.chord-layout{grid-template-columns:1fr}.chord-list{grid-template-columns:repeat(4,minmax(0,1fr))}.chord-choice{min-height:43px}}
