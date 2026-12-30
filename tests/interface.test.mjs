@@ -10,6 +10,8 @@ test('page contains a complete named acoustic-guitar illustration and inline aud
     assert.match(html, new RegExp(id, 'i'), `missing ${id}`);
   }
   assert.match(html, /<audio[^>]+id="ios-audio"[^>]+playsinline/i);
+  assert.match(html, /Cabeça: onde ficam as tarraxas/i);
+  assert.match(html, /Braço: onde ficam as casas e cordas/i);
 });
 
 test('page exposes song selection, 1/2/3-string modes and listen/stop controls', () => {
