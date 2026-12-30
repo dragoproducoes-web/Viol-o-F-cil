@@ -22,3 +22,6 @@ test('rhythm controls, alternate tunings and fret-count selectors remain absent'
  assert.doesNotMatch(html,/ritmos|batidas|strumming|Drop D/i);
  assert.doesNotMatch(html,/id="frets"|value="22"|value="24"/i);
 });
+test('chord diagram source keeps JavaScript statements on separate physical lines',()=>{
+ assert.doesNotMatch(app,/\\\\n\\s+const first=/);
+});
