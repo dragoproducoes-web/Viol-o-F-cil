@@ -40,3 +40,10 @@ test('chord definitions expose finger and barre information',()=>{
  assert.ok(CHORDS.some(c=>c.barre));assert.ok(CHORDS.some(c=>!c.barre));
  assert.throws(()=>getChord('H-major'),/não encontrado/);
 });
+
+test('open strings are never assigned fretting fingers and barre finger is explicit',()=>{
+ for(const chord of CHORDS){
+  chord.frets.forEach((f,i)=>{if(f===0)assert.equal(chord.fingers[i],0,chord.label+' open string '+i);});
+  if(chord.barre)assert.equal(chord.barre.finger,1,chord.label+' barre finger');
+ }
+});
