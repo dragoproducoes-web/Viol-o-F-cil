@@ -26,7 +26,30 @@ ui.play.addEventListener('click',playSong);ui.stop.addEventListener('click',()=>
 ui.modes.addEventListener('click',e=>{const b=e.target.closest('[data-strings]');if(!b)return;stringCount=Number(b.dataset.strings);ui.modes.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(Number(x.dataset.strings)===stringCount)));stop();renderBoard();});
 ui.speed.addEventListener('change',()=>{if(timer!==null){stop();status('Velocidade alterada. Comece novamente.');}});
 function renderChordList(){ui.chordList.replaceChildren();CHORDS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='chord-choice';b.setAttribute('aria-pressed',String(c.id===selectedChord.id));b.textContent=c.label;b.addEventListener('click',()=>{stop();selectedChord=c;renderChordList();renderChordInfo();renderBoard();});ui.chordList.append(b);});}
-function renderChordInfo(){ui.chordName.textContent=selectedChord.name;ui.chordInfo.textContent=selectedChord.description+' Dificuldade: '+selectedChord.difficulty+'.';ui.chordDiagram.replaceChildren();const wrap=document.createElement('div');wrap.className='chord-frets';selectedChord.frets.forEach((f,i)=>{const s=document.createElement('span');s.innerHTML='<b></b><small></small>';s.querySelector('b').textContent=f<0?'×':f===0?'○':String(f);s.querySelector('small').textContent=STRINGS[i][2];wrap.append(s);});ui.chordDiagram.append(wrap);const fingers=document.createElement('p');fingers.className='finger-guide';fingers.textContent='Dedos (1 indicador · 2 médio · 3 anelar · 4 mínimo): '+selectedChord.fingers.map((n,i)=>n?STRINGS[i][0]+' dedo '+n:null).filter(Boolean).join(' · ')+(selectedChord.barre?' · Pestana na casa '+selectedChord.barre.fret:' · Sem pestana');ui.chordDiagram.append(fingers);}
+function renderChordInfo(){
+ ui.chordName.textContent=selectedChord.name;
+ const sounding=selectedChord.frets.map((f,i)=>f>=0?STRINGS[i][0]:null).filter(Boolean).join(', ');
+ ui.chordInfo.textContent=selectedChord.description+' Dificuldade: '+selectedChord.difficulty+'. Cordas usadas: '+sounding+'.';
+ ui.chordDiagram.replaceChildren();
+ const head=document.createElement('div');head.className='chord-grid-head';
+ selectedChord.frets.forEach(f=>{const cell=document.createElement('span');cell.textContent=f<0?'×':f===0?'○':'';head.append(cell);});
+ ui.chordDiagram.append(head);
+ const first=Math.max(1,Math.min(...selectedChord.frets.filter(f=>f>0),1));
+ const grid=document.createElement('div');grid.className='chord-grid';
+ for(let fret=first;fret<first+5;fret++) selectedChord.frets.forEach((f,i)=>{
+  const cell=document.createElement('div');cell.className='chord-grid-cell';
+  if(f===fret){const dot=document.createElement('b');dot.textContent=selectedChord.fingers[i]||'•';cell.append(dot);}
+  grid.append(cell);
+ });
+ ui.chordDiagram.append(grid);
+ const foot=document.createElement('div');foot.className='chord-grid-foot';
+ selectedChord.frets.forEach((f,i)=>{const cell=document.createElement('small');cell.textContent=STRINGS[i][2];foot.append(cell);});
+ ui.chordDiagram.append(foot);
+ const range=document.createElement('p');range.className='finger-guide';range.textContent='A primeira linha mostra corda abafada (×) ou solta (○). Casas exibidas: '+first+'–'+(first+4)+'.';ui.chordDiagram.append(range);
+ const fingers=document.createElement('p');fingers.className='finger-guide';
+ fingers.textContent='Dedos (1 indicador · 2 médio · 3 anelar · 4 mínimo): '+selectedChord.fingers.map((n,i)=>n?STRINGS[i][0]+' dedo '+n:null).filter(Boolean).join(' · ')+(selectedChord.barre?' · Pestana na casa '+selectedChord.barre.fret:' · Sem pestana');
+ ui.chordDiagram.append(fingers);
+}
 ui.chordAudio.addEventListener('click',async()=>{stop();if(!await unlock())return;selectedChord.notes.forEach(n=>{if(n!==null)audio.playNote(n,.95,.48);});status('Acorde tocando: '+selectedChord.name);});
 window.addEventListener('pagehide',()=>{stop();void audio.destroy();});
 renderSongs();renderChordList();renderChordInfo();renderBoard();
