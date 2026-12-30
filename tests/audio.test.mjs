@@ -75,6 +75,7 @@ test('playNote creates sound sources only after audio is unlocked',async()=>{
   await audio.unlock();audio.playNote(67,.4,.65);
   assert.ok(FakeAudioContext.instances[0].nodes.some(node=>node.kind==='oscillator'&&node.started));
   audio.stopAll();
+  assert.equal(audio.activeSources.size, 0, 'stopAll must release active Web Audio sources');
 });
 test('iOS play rejection is exposed and a later gesture can retry',async()=>{
   FakeAudioContext.instances=[];
