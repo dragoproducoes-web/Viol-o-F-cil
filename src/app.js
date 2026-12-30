@@ -109,6 +109,7 @@ function renderFretboard() {
 
   const suggestedCells = new Map();
   mapping.positions.forEach(position => {
+    if (!position) return;
     const key = position.stringIndex + ':' + position.fret;
     if (!suggestedCells.has(key)) suggestedCells.set(key, position.noteName.replace(/-?\d+$/, ''));
   });
@@ -232,9 +233,17 @@ async function startSong() {
     const beatMs = 60000 / bpm;
     const noteMs = Math.max(100, sourceNote.beats * beatMs);
     try {
-      audio.playNote(position.midi, Math.max(0.16, noteMs / 1000 * 0.82), 0.74);
-      highlightPosition(position);
-      setStatus('Nota ' + (index + 1) + ' de ' + song.notes.length + ' · acompanhe a bolinha!');
+      if (position === null) {
+        clearCurrentHighlight();
+        elements.currentNote.textContent = 'Pausa';
+        elements.noteOrb.textContent = '…';
+        elements.currentPosition.textContent = 'Respire e escute o silêncio.';
+        setStatus('Uma pequena pausa na melodia.');
+      } else {
+        audio.playNote(position.midi, Math.max(0.16, noteMs / 1000 * 0.82), 0.74);
+        highlightPosition(position);
+        setStatus('Nota ' + (index + 1) + ' de ' + song.notes.length + ' · acompanhe a bolinha!');
+      }
     } catch (error) {
       stopPlayback();
       setStatus(error.message, true);
