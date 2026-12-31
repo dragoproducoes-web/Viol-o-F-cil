@@ -2,7 +2,8 @@ import { SONGS, STRING_OPEN_MIDI, mapMelodyToPositions, noteName } from './music
 import { CHORDS } from './chords.js';
 import { GuitarAudio } from './audio-engine.js';
 
-const MAX_FRETS = 11;
+const MAX_FRETS = 19;
+const MAX_SONG_FRET = 11;
 const STRINGS = [
   ['6ª corda', 'Mi grave', 'E2'],
   ['5ª corda', 'Lá', 'A2'],
@@ -41,6 +42,37 @@ const ui = {
   freePosition: $('free-current-position')
 };
 const audio = new GuitarAudio({ audioElement: ui.audio });
+
+const orientationGate = $('orientation-gate');
+const orientationLockButton = $('orientation-lock');
+const orientationHelp = $('orientation-help');
+function syncOrientationGate() {
+  if (!orientationGate) return;
+  const isPhonePortrait = window.matchMedia('(orientation: portrait) and (max-width: 900px)').matches;
+  orientationGate.hidden = !isPhonePortrait;
+  document.body.classList.toggle('orientation-required', isPhonePortrait);
+}
+async function requestLandscape() {
+  try {
+    if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      try { await document.documentElement.requestFullscreen(); } catch { /* iOS Safari may not expose fullscreen for documents. */ }
+    }
+    if (screen.orientation?.lock) {
+      await screen.orientation.lock('landscape');
+    } else {
+      throw new Error('Este navegador não oferece bloqueio programático de orientação.');
+    }
+    if (orientationHelp) orientationHelp.textContent = 'Modo horizontal ativado.';
+  } catch {
+    if (orientationHelp) orientationHelp.textContent =
+      'O Safari pode não permitir travar a rotação nesta aba. Gire o iPhone e, se necessário, desative o bloqueio de rotação na Central de Controle.';
+  }
+  syncOrientationGate();
+}
+orientationLockButton?.addEventListener('click', requestLandscape);
+window.addEventListener('resize', syncOrientationGate, { passive: true });
+screen.orientation?.addEventListener?.('change', syncOrientationGate);
+
 let view = 'songs';
 let selectedSong = SONGS[0];
 let stringCount = 1;
@@ -191,7 +223,7 @@ function updateSongHint(mapping = null) {
   ui.songHint.textContent = unavailable
     ? 'Esta melodia não cabe em ' + selected + ' corda(s) nas casas 0 a 11 sem alterar as notas. Selecione mais cordas.'
     : 'MIDI original preservado. Use ' + used.length + ' corda(s): ' + (names || 'nenhuma') +
-      '. Todas as posições ficam entre as casas 0 e 11.';
+      '. As músicas usam somente as casas 0 a 11; o braço completo continua visível.';
   renderSongSequence(unavailable ? null : result);
   if (ui.songSource) {
     ui.songSource.replaceChildren();
@@ -283,9 +315,12 @@ function renderBoard() {
         cell.classList.add('active-note');
         marker = String(chordPositions.get(index + ':' + fret));
       }
-      if ((view === 'songs' || view === 'free') && !activeIndexes.has(index)) {
+      if ((view === 'songs' && (!activeIndexes.has(index) || fret > MAX_SONG_FRET)) ||
+          (view === 'free' && !activeIndexes.has(index))) {
         cell.disabled = true;
-        cell.setAttribute('aria-label', STRINGS[index][0] + ', fora das cordas selecionadas');
+        cell.setAttribute('aria-label', view === 'songs' && fret > MAX_SONG_FRET
+          ? 'Casa ' + fret + ' fora da região infantil de músicas'
+          : STRINGS[index][0] + ', fora das cordas selecionadas');
       }
       const dot = document.createElement('span');
       dot.className = 'note-dot';
@@ -518,6 +553,7 @@ window.addEventListener('pagehide', () => {
   void audio.destroy();
 });
 
+syncOrientationGate();
 renderSongs();
 renderChordList();
 renderChordInfo();

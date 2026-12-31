@@ -1,0 +1,12 @@
+{
+  "name": "Violão Fácil — Oficina do Som",
+  "short_name": "Violão Fácil",
+  "description": "Aprenda músicas e pratique violão.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#f6f4e9",
+  "theme_color": "#f6f4e9",
+  "lang": "pt-BR"
+}

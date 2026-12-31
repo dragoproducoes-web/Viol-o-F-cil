@@ -123,35 +123,27 @@ export function mapMelodyToPositions(notes, stringCount, maxFret = 11) {
   // No semitone or octave transposition is allowed in this learning mode.
   const validMappings = [];
   function inspectCombination(selectedIndexes) {
-    const candidatesByNote = notes.map(note => {
-      if (note === null) return null;
-      return selectedIndexes.flatMap(stringIndex => {
-        const fret = note - STRING_OPEN_MIDI[stringIndex];
-        const midi = STRING_OPEN_MIDI[stringIndex] + fret;
-        return midi === note && fret >= 0 && fret <= maxFret
-          ? [{ stringIndex, fret, midi, noteName: noteName(midi) }]
+    const uniqueMidiNotes = [...new Set(notes.filter(note => note !== null))];
+    const candidatesByMidi = new Map(uniqueMidiNotes.map(midi => [
+      midi,
+      selectedIndexes.flatMap(stringIndex => {
+        const fret = midi - STRING_OPEN_MIDI[stringIndex];
+        const actualMidi = STRING_OPEN_MIDI[stringIndex] + fret;
+        return actualMidi === midi && fret >= 0 && fret <= maxFret
+          ? [{ stringIndex, fret, midi, noteName: noteName(actualMidi) }]
           : [];
-      });
-    });
-    if (candidatesByNote.some((choices, index) => notes[index] !== null && !choices.length)) return;
-
+      })
+    ]));
+    if ([...candidatesByMidi.values()].some(choices => choices.length === 0)) return;
     const availableStringIndexes = selectedIndexes.filter(stringIndex =>
-      candidatesByNote.some(choices => choices?.some(choice => choice.stringIndex === stringIndex)));
-    const easiestFrets = candidatesByNote.filter(Boolean).map(choices =>
-      Math.min(...choices.map(choice => choice.fret)));
+      uniqueMidiNotes.some(midi => candidatesByMidi.get(midi).some(choice => choice.stringIndex === stringIndex)));
+    const easiestFrets = uniqueMidiNotes.map(midi =>
+      Math.min(...candidatesByMidi.get(midi).map(choice => choice.fret)));
     const highestRequiredFret = Math.max(...easiestFrets);
     const totalRequiredFret = easiestFrets.reduce((sum, fret) => sum + fret, 0);
-
-    // Prefer combinations that can use all selected strings, then the
-    // lowest hand positions (smallest maximum fret, then smallest total reach).
     const score = (stringCount - availableStringIndexes.length) * 100000 +
       highestRequiredFret * 1000 + totalRequiredFret;
-    validMappings.push({
-      selectedIndexes: [...selectedIndexes],
-      candidatesByNote,
-      availableStringIndexes,
-      score
-    });
+    validMappings.push({ selectedIndexes: [...selectedIndexes], candidatesByMidi, availableStringIndexes, score });
   }
 
   function enumerate(index, selectedIndexes) {
@@ -187,61 +179,50 @@ export function mapMelodyToPositions(notes, stringCount, maxFret = 11) {
   });
   const best = validMappings[0];
   const selectedIndexes = best.selectedIndexes;
-  const candidatesByNote = best.candidatesByNote;
+  const candidatesByMidi = best.candidatesByMidi;
   const availableStringIndexes = best.availableStringIndexes;
-  const noteIndexes = notes.map((note, index) => note === null ? null : index)
-    .filter(index => index !== null);
 
-  // Reserve one distinct note occurrence for each playable string first.
-  const noteToString = new Map();
-  const occurrenceIndexes = [...noteIndexes].sort((a, b) =>
-    candidatesByNote[a].length - candidatesByNote[b].length || a - b);
-  const scarcity = availableStringIndexes.map(stringIndex => ({
-    stringIndex,
-    occurrenceCount: occurrenceIndexes.filter(index =>
-      candidatesByNote[index].some(choice => choice.stringIndex === stringIndex)).length
-  })).sort((a, b) => a.occurrenceCount - b.occurrenceCount || a.stringIndex - b.stringIndex);
-
-  function reserveString(stringIndex, seenNotes) {
-    for (const noteIndex of occurrenceIndexes) {
-      if (seenNotes.has(noteIndex) ||
-          !candidatesByNote[noteIndex].some(choice => choice.stringIndex === stringIndex)) continue;
-      seenNotes.add(noteIndex);
-      const currentString = noteToString.get(noteIndex);
-      if (currentString === undefined || reserveString(currentString, seenNotes)) {
-        noteToString.set(noteIndex, stringIndex);
+  // One original MIDI pitch always resolves to one fixed string + fret.
+  // Repeated notes never migrate to another string as the sequence advances.
+  const pitchPositions = new Map();
+  const usage = new Map(selectedIndexes.map(index => [index, 0]));
+  const midiOrder = [...candidatesByMidi.keys()].sort((a, b) =>
+    candidatesByMidi.get(a).length - candidatesByMidi.get(b).length || a - b);
+  const pitchToString = new Map();
+  function reservePitchForString(stringIndex, seenPitches) {
+    for (const midi of midiOrder) {
+      if (seenPitches.has(midi) ||
+          !candidatesByMidi.get(midi).some(choice => choice.stringIndex === stringIndex)) continue;
+      seenPitches.add(midi);
+      const currentString = pitchToString.get(midi);
+      if (currentString === undefined || reservePitchForString(currentString, seenPitches)) {
+        pitchToString.set(midi, stringIndex);
         return true;
       }
     }
     return false;
   }
-  for (const { stringIndex } of scarcity) reserveString(stringIndex, new Set());
+  const scarcity = availableStringIndexes.map(stringIndex => ({
+    stringIndex,
+    pitchCount: midiOrder.filter(midi =>
+      candidatesByMidi.get(midi).some(choice => choice.stringIndex === stringIndex)).length
+  })).sort((a, b) => a.pitchCount - b.pitchCount || a.stringIndex - b.stringIndex);
+  for (const { stringIndex } of scarcity) reservePitchForString(stringIndex, new Set());
 
-  const usage = new Map(selectedIndexes.map(index => [index, 0]));
-  const positions = [];
-  for (let index = 0; index < notes.length; index++) {
-    const note = notes[index];
-    if (note === null) {
-      positions.push(null);
-      continue;
-    }
-    const choices = candidatesByNote[index];
-    const reserved = noteToString.get(index);
-    const options = reserved === undefined
+  for (const midi of midiOrder) {
+    const choices = candidatesByMidi.get(midi);
+    const reservedString = pitchToString.get(midi);
+    const options = reservedString === undefined
       ? choices
-      : choices.filter(choice => choice.stringIndex === reserved);
-    const previous = [...positions].reverse().find(Boolean)?.stringIndex;
-    const position = options
-      .map(choice => ({
-        ...choice,
-        score: usage.get(choice.stringIndex) * 10 +
-          Math.abs(choice.fret - 4) +
-          (previous === choice.stringIndex ? -0.65 : 0)
-      }))
-      .sort((a, b) => a.score - b.score || a.stringIndex - b.stringIndex)[0];
-    positions.push(position);
+      : choices.filter(choice => choice.stringIndex === reservedString);
+    const position = [...options].sort((a, b) =>
+      (usage.get(a.stringIndex) * 10 + Math.abs(a.fret - 4)) -
+      (usage.get(b.stringIndex) * 10 + Math.abs(b.fret - 4)) ||
+      a.stringIndex - b.stringIndex || a.fret - b.fret)[0];
+    pitchPositions.set(midi, position);
     usage.set(position.stringIndex, usage.get(position.stringIndex) + 1);
   }
+  const positions = notes.map(note => note === null ? null : pitchPositions.get(note));
 
   const usedStringIndexes = [...new Set(positions.filter(Boolean).map(position => position.stringIndex))];
   return {

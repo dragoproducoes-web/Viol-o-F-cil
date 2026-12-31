@@ -5,10 +5,21 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f6f4e9">
   <meta name="description" content="Aprenda músicas, explore o violão livre e descubra acordes.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Violão Fácil — Oficina do Som</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-view="songs">
+<div id="orientation-gate" class="orientation-gate" role="dialog" aria-modal="true" aria-labelledby="orientation-title" hidden>
+  <div class="orientation-card">
+    <div class="orientation-symbol" aria-hidden="true">↔</div>
+    <h2 id="orientation-title">Vamos tocar de lado!</h2>
+    <p>Gire o celular para a posição horizontal para usar o violão com espaço para as duas mãos.</p>
+    <button id="orientation-lock" class="button button-primary" type="button">Ativar modo horizontal</button>
+    <small id="orientation-help">Se o celular não girar sozinho, desative o bloqueio de rotação do aparelho e gire-o.</small>
+  </div>
+</div>
 <header class="site-header">
   <a class="brand" href="#top" aria-label="Violão Fácil início"><span class="brand-mark">♪</span><span>violão <strong>fácil</strong></span></a>
   <span class="age-label">OFICINA DO SOM · 7–12 ANOS</span>
