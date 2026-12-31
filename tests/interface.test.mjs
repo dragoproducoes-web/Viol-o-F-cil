@@ -9,9 +9,9 @@ const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
 test('imagem raster ocupa uma área ampla e conserva a proporção original',()=>{
  assert.match(html,/assets\/conheca-seu-violao\.webp/i);
  assert.doesNotMatch(html,/violao-acustico\.svg/i);
- assert.match(css,/\.guitar-illustration\s*\{[^}]*width:\s*100%/s);
- assert.match(css,/\.guitar-illustration\s*\{[^}]*max-width:\s*1200px/s);
- assert.match(css,/\.guitar-illustration\s*\{[^}]*max-height:\s*none/s);
+ assert.match(css,/\.guitar-card \.guitar-illustration\s*\{[^}]*width:\s*100%/s);
+ assert.match(css,/\.guitar-card \.guitar-illustration\s*\{[^}]*max-width:\s*1200px/s);
+ assert.match(css,/\.guitar-card \.guitar-illustration\s*\{[^}]*max-height:\s*none/s);
 });
 test('seis linhas seguem Mi grave em cima e Mi agudo embaixo',()=>{
  assert.match(app,/6ª corda/);assert.match(app,/Mi grave/);assert.match(app,/1ª corda/);assert.match(app,/Mi agudo/);
