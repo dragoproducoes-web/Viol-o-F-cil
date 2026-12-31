@@ -63,12 +63,13 @@ test('audio attack is deterministic for repeated notes',()=>{
  assert.doesNotMatch(audio,/Math\.random\(\)/);
 });
 
-test('Música e Violão Livre mostram somente as casas 0 a 11',()=>{
- assert.match(app,/const MAX_FRETS\s*=\s*11/);
- assert.match(music,/maxFret\s*=\s*11/);
- assert.match(css,/repeat\(12,/);
- assert.doesNotMatch(css,/repeat\(20,/);
-});
+test('o braço completo mostra casas 0 a 19, mas músicas infantis só usam até a 11ª',()=>{
+ assert.match(app,/const MAX_FRETS\\s*=\\s*19/);
+ assert.match(app,/const MAX_SONG_FRET\\s*=\\s*11/);
+ assert.match(music,/maxFret\\s*=\\s*11/);
+ assert.match(css,/repeat\\(20,/);
+ assert.doesNotMatch(css,/repeat\\(12,/);
+});;
 test('o mapeador não transpõe notas e vincula cada casa ao MIDI real da corda',()=>{
  assert.match(music,/transposeSemitones:\s*0/);
  assert.match(music,/STRING_OPEN_MIDI\[stringIndex\]\s*\+\s*fret/);
@@ -77,4 +78,17 @@ test('o mapeador não transpõe notas e vincula cada casa ao MIDI real da corda'
 test('o braço habilita exatamente as cordas selecionadas pelo mapeador da música',()=>{
  assert.match(app,/selectedStringIndexes/);
  assert.doesNotMatch(app,/index\s*>=\s*6\s*-\s*count/);
+});
+
+test('o app exige orientação horizontal em celulares e tenta travar a rotação',()=>{
+ assert.match(html,/id="orientation-gate"/);
+ assert.match(html,/rel="manifest" href="manifest.webmanifest"/);
+ assert.match(app,/screen\.orientation\?\.lock\('landscape'\)/);
+ assert.match(app,/orientation: portrait/);
+ assert.match(css,/\.orientation-gate:not\(\[hidden\]\)/);
+});
+test('o braço exibe casas altas, mas desabilita posições acima da 11ª no modo Música',()=>{
+ assert.match(app,/const MAX_FRETS\s*=\s*19/);
+ assert.match(app,/fret > MAX_SONG_FRET/);
+ assert.match(css,/repeat\(20,/);
 });
