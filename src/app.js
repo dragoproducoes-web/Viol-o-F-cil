@@ -2,7 +2,7 @@ import { SONGS, STRING_OPEN_MIDI, mapMelodyToPositions, noteName } from './music
 import { CHORDS } from './chords.js';
 import { GuitarAudio } from './audio-engine.js';
 
-const MAX_FRETS = 19;
+const MAX_FRETS = 11;
 const STRINGS = [
   ['6ª corda', 'Mi grave', 'E2'],
   ['5ª corda', 'Lá', 'A2'],
@@ -53,11 +53,8 @@ function status(message, error = false) {
   ui.status.textContent = message;
   ui.status.classList.toggle('error', error);
 }
-function activeStringCount() {
-  return view === 'free' ? freeStringCount : view === 'songs' ? stringCount : 6;
-}
-function stringIsActive(index, count = activeStringCount()) {
-  return index >= 6 - count;
+function freeStringIndexes() {
+  return Array.from({ length: freeStringCount }, (_, offset) => 6 - freeStringCount + offset);
 }
 function formatStringNames(indexes) {
   return indexes.map(index => STRINGS[index][0] + ' (' + STRINGS[index][1] + ')').join(', ');
@@ -192,10 +189,9 @@ function updateSongHint(mapping = null) {
   const selected = stringCount;
   const names = formatStringNames(used);
   ui.songHint.textContent = unavailable
-    ? 'Esta melodia não cabe em ' + selected + ' corda sem mudar as notas. Escolha mais cordas para manter a versão correta.'
-    : used.length === selected
-      ? 'Este arranjo percorre as ' + selected + ' cordas escolhidas: ' + names + '.'
-      : 'Esta melodia alcança ' + used.length + ' das ' + selected + ' cordas escolhidas: ' + (names || 'nenhuma corda disponível') + '. O registro e as notas da música limitam o restante.';
+    ? 'Esta melodia não cabe em ' + selected + ' corda(s) nas casas 0 a 11 sem alterar as notas. Selecione mais cordas.'
+    : 'MIDI original preservado. Use ' + used.length + ' corda(s): ' + (names || 'nenhuma') +
+      '. Todas as posições ficam entre as casas 0 e 11.';
   renderSongSequence(unavailable ? null : result);
   if (ui.songSource) {
     ui.songSource.replaceChildren();
@@ -222,7 +218,7 @@ function renderBoard() {
   corner.textContent = 'CORDA';
   ui.board.append(corner);
 
-  // The guitar body is on the left; high fret numbers point toward it.
+  // The child practice neck ends at fret 11.
   for (let fret = MAX_FRETS; fret >= 0; fret--) {
     const header = document.createElement('div');
     header.className = 'fret-label';
@@ -231,17 +227,26 @@ function renderBoard() {
     ui.board.append(header);
   }
 
-  let suggestions = new Map();
+  let songMapping = null;
+  const suggestions = new Map();
   if (view === 'songs') {
     try {
-      const mapping = mapMelodyToPositions(selectedSong.notes.map(note => note.midi), stringCount);
-      mapping.positions.forEach(position => {
-        if (position) suggestions.set(position.stringIndex + ':' + position.fret, position.noteName.replace(/-?\d+$/, ''));
+      songMapping = mapMelodyToPositions(selectedSong.notes.map(note => note.midi), stringCount);
+      songMapping.positions.forEach(position => {
+        if (position) suggestions.set(position.stringIndex + ':' + position.fret,
+          position.noteName.replace(/-?\d+$/, ''));
       });
     } catch {
-      // Keep the fretboard usable; updateSongHint explains the physical limit.
+      // The hint asks the child to enable more strings; pitches are never shifted to force a fit.
     }
   }
+
+  const activeIndexes = view === 'songs'
+    ? new Set(songMapping?.selectedStringIndexes ?? [0, 1, 2, 3, 4, 5])
+    : view === 'free'
+      ? new Set(freeStringIndexes())
+      : new Set([0, 1, 2, 3, 4, 5]);
+
   const chordPositions = new Map();
   if (view === 'chords') {
     selectedChord.frets.forEach((fret, index) => {
@@ -255,7 +260,7 @@ function renderBoard() {
     label.innerHTML = '<span></span><small></small>';
     label.querySelector('span').textContent = STRINGS[index][0];
     label.querySelector('small').textContent = STRINGS[index][1] + ' · ' + STRINGS[index][2];
-    if (!stringIsActive(index)) label.classList.add('inactive-string');
+    if (!activeIndexes.has(index)) label.classList.add('inactive-string');
     ui.board.append(label);
 
     for (let fret = MAX_FRETS; fret >= 0; fret--) {
@@ -278,9 +283,9 @@ function renderBoard() {
         cell.classList.add('active-note');
         marker = String(chordPositions.get(index + ':' + fret));
       }
-      if ((view === 'songs' || view === 'free') && !stringIsActive(index)) {
+      if ((view === 'songs' || view === 'free') && !activeIndexes.has(index)) {
         cell.disabled = true;
-        cell.setAttribute('aria-label', STRINGS[index][0] + ', desativada pela seleção de cordas');
+        cell.setAttribute('aria-label', STRINGS[index][0] + ', fora das cordas selecionadas');
       }
       const dot = document.createElement('span');
       dot.className = 'note-dot';
@@ -291,6 +296,7 @@ function renderBoard() {
     }
   });
 }
+
 async function unlock() {
   try {
     await audio.unlock();

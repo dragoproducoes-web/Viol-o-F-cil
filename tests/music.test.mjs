@@ -64,41 +64,71 @@ test('Mary, Frère Jacques, Ode à Alegria, London Bridge e Jingle Bells usam se
   64,64,64,64,64,64,64,67,60,62,64,
   65,65,65,65,65,64,64,64,64,67,67,65,62,60]);
 });
-test('melodias mapeiam de 1 a 6 cordas quando o alcance físico permite',()=>{
- for(const s of SONGS)for(const count of [1,2,3,4,5,6]){
-  const source=pitches(s).filter(Number.isInteger);
-  const pitchRange=Math.max(...source)-Math.min(...source);
-  const fretRange=STRING_OPEN_MIDI[5]+19-STRING_OPEN_MIDI[6-count];
-  if(pitchRange>fretRange){
-   assert.throws(()=>mapMelodyToPositions(pitches(s),count),/extensão disponível/,s.title+' '+count);
+test('todas as melodias mantêm cada MIDI original e só usam casas de 0 a 11',()=>{
+ for(const song of SONGS)for(const count of [1,2,3,4,5,6]){
+  let result;
+  try {
+   result=mapMelodyToPositions(pitches(song),count);
+  } catch(error) {
+   assert.match(error.message,/não cabe em .*cordas.*casas 0–11|não há combinação de .*cordas/i,song.title+' '+count);
    continue;
   }
-  const result=mapMelodyToPositions(pitches(s),count);
-  assert.equal(result.positions.length,s.notes.length,s.title);
-  assert.ok(result.positions.every(p=>p===null||(p.stringIndex>=6-count&&p.stringIndex<=5&&p.fret>=0&&p.fret<=19)),s.title+' '+count);
-  assert.ok(result.usedStringIndexes.every(i=>i>=6-count&&i<=5),s.title);
-  assert.ok(result.availableStringIndexes.every(i=>i>=6-count&&i<=5),s.title);
-  const original=pitches(s);
-  for(let i=1;i<original.length;i++)if(original[i]!==null&&original[i-1]!==null)
-   assert.equal(result.positions[i].midi-result.positions[i-1].midi,original[i]-original[i-1]);
+  assert.equal(result.positions.length,song.notes.length,song.title);
+  assert.equal(result.transposeSemitones,0,song.title+' must never transpose');
+  assert.equal(result.selectedStringIndexes.length,count,song.title+' selected string count');
+  for(let i=0;i<song.notes.length;i++){
+   const source=song.notes[i].midi;
+   const position=result.positions[i];
+   if(source===null){assert.equal(position,null);continue;}
+   assert.ok(position,song.title+' note '+i+' needs a physical position');
+   assert.equal(position.midi,source,song.title+' note '+i+' MIDI must remain exact');
+   assert.equal(STRING_OPEN_MIDI[position.stringIndex]+position.fret,source,song.title+' note '+i+' must match open-string MIDI + fret');
+   assert.ok(result.selectedStringIndexes.includes(position.stringIndex),song.title+' note '+i+' uses a selected string');
+   assert.ok(position.fret>=0&&position.fret<=11,song.title+' note '+i+' must stay below fret 12');
+  }
+  assert.ok(result.usedStringIndexes.every(i=>result.selectedStringIndexes.includes(i)),song.title);
+  assert.ok(result.availableStringIndexes.every(i=>result.selectedStringIndexes.includes(i)),song.title);
  }
 });
-test('Terezinha não é deformada para caber em uma corda só',()=>{
- assert.throws(()=>mapMelodyToPositions(pitches(getSong('teresinha')),1),/extensão disponível/);
- assert.doesNotThrow(()=>mapMelodyToPositions(pitches(getSong('teresinha')),2));
+test('uma corda é escolhida pela afinação que realmente alcança a melodia, sem transposição',()=>{
+ const result=mapMelodyToPositions([55,65],1);
+ assert.deepEqual(result.selectedStringIndexes,[3]);
+ assert.equal(result.transposeSemitones,0);
+ assert.deepEqual(result.positions.map(position=>position.fret),[0,10]);
+ assert.deepEqual(result.positions.map(position=>position.midi),[55,65]);
 });
-test('arpejo distribui melodia ampla pelas seis cordas alcançáveis',()=>{
- const result=mapMelodyToPositions([52,57,62,67,72,77],6);
- assert.deepEqual(result.availableStringIndexes,[0,1,2,3,4,5]);
+test('Parabéns não é deslocado uma oitava para caber em uma corda',()=>{
+ const melody=pitches(getSong('birthday'));
+ assert.throws(()=>mapMelodyToPositions(melody,1),/casas 0–11/i);
+ const result=mapMelodyToPositions(melody,2);
+ assert.equal(result.transposeSemitones,0);
+ assert.deepEqual(result.positions.map(position=>position.midi),melody);
+ assert.ok(result.positions.every(position=>position.fret<=11));
+ assert.ok(result.selectedStringIndexes.includes(3),'the G string must be available for G3');
+});
+test('Terezinha conserva as notas graves/agudas publicadas e cabe em duas cordas',()=>{
+ const melody=pitches(getSong('teresinha'));
+ assert.throws(()=>mapMelodyToPositions(melody,1),/casas 0–11/i);
+ const result=mapMelodyToPositions(melody,2);
+ assert.equal(result.transposeSemitones,0);
+ assert.deepEqual(result.positions.map(position=>position.midi),melody);
+ assert.ok(result.positions.every(position=>position.fret<=11));
+});
+test('seis cordas podem receber uma nota aberta distinta cada uma',()=>{
+ const openNotes=[40,45,50,55,59,64];
+ const result=mapMelodyToPositions(openNotes,6);
+ assert.deepEqual(result.selectedStringIndexes,[0,1,2,3,4,5]);
+ assert.deepEqual(result.positions.map(position=>position.midi),openNotes);
+ assert.ok(result.positions.every(position=>position.fret===0));
  assert.deepEqual(result.usedStringIndexes,[0,1,2,3,4,5]);
- assert.equal(new Set(result.positions.map(p=>p.stringIndex)).size,6);
 });
-test('pausas não consomem cordas e limites de seleção são respeitados',()=>{
+test('pausas não consomem cordas e o limite físico é 11ª casa',()=>{
  const result=mapMelodyToPositions([60,null,62,64],3);
  assert.equal(result.positions[1],null);
  assert.throws(()=>mapMelodyToPositions([60],0),/cordas/);
  assert.throws(()=>mapMelodyToPositions([60],7),/cordas/);
- assert.throws(()=>mapMelodyToPositions([60],3,0),/Casas/);
+ assert.throws(()=>mapMelodyToPositions([60],3,0),/Casas válidas: 1 a 11/);
+ assert.throws(()=>mapMelodyToPositions([60],3,12),/Casas válidas: 1 a 11/);
 });
 test('24 acordes permanecem tríades corretas e os vetores seguem a ordem física',()=>{
  assert.equal(CHORDS.length,24);
@@ -115,9 +145,3 @@ test('24 acordes permanecem tríades corretas e os vetores seguem a ordem físic
  assert.deepEqual(getChord('C-minor').barre,{fret:3,fromString:1,toString:5,finger:1});
 });
 
-test('Parabéns shows an octave-equivalent one-string sequence with correct house numbers',()=>{
- const result=mapMelodyToPositions(pitches(getSong('birthday')),1);
- assert.equal(result.transposeSemitones,12);
- assert.deepEqual(result.positions.slice(0,6).map(position=>position.fret),[3,3,5,3,8,7]);
- assert.ok(result.positions.every(position=>position.stringIndex===5));
-});
