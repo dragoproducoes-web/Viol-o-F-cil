@@ -50,3 +50,16 @@ test('all 24 chord voicings contain exactly the intended major or minor triad pi
     assert.ok(pitchClasses.every(pc => [root, third, fifth].includes(pc)), chord.label + ' contains no foreign pitch');
   }
 });
+
+test('common beginner chords use open first-position voicings instead of unnecessary barres', () => {
+  const expected = {
+    'C-major': [0,1,0,2,3,-1],
+    'D-major': [2,3,2,0,-1,-1],
+    'D-minor': [1,3,2,0,-1,-1],
+    'G-major': [3,0,0,0,2,3]
+  };
+  for (const [id, frets] of Object.entries(expected)) {
+    assert.deepEqual(getChord(id).frets, frets, id);
+    assert.equal(getChord(id).barre, null, id);
+  }
+});
