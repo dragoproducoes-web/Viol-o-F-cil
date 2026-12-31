@@ -130,8 +130,20 @@ export function mapMelodyToPositions(notes, stringCount, maxFret = 19) {
   const maxShift = high - sourceHigh;
   if (maxShift < minShift) throw new RangeError('Melodia fora da extensão disponível');
 
-  const shift = Math.max(minShift, Math.min(maxShift,
+  const centeredShift = Math.max(minShift, Math.min(maxShift,
     Math.round(((low + high) - (sourceLow + sourceHigh)) / 2)));
+  // Prefer an octave-equivalent placement whenever one fits; it preserves
+  // the song's key while keeping every note inside the selected fretboard.
+  const octaveShifts = [];
+  for (let shift = Math.ceil(minShift / 12) * 12; shift <= maxShift; shift += 12) {
+    octaveShifts.push(shift);
+  }
+  const shift = octaveShifts.length
+    ? octaveShifts.sort((a, b) =>
+        Math.abs(a) - Math.abs(b) ||
+        Math.abs((sourceLow + sourceHigh) / 2 + a - (low + high) / 2) -
+        Math.abs((sourceLow + sourceHigh) / 2 + b - (low + high) / 2))[0]
+    : centeredShift;
 
   const noteIndexes = [];
   const candidatesByNote = notes.map((note, index) => {
