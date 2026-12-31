@@ -12,15 +12,15 @@ test('every chord uses the same high-to-low string order as the fretboard', () =
 });
 
 test('C and F chord shapes use low-position, playable movable forms', () => {
-  assert.deepEqual(getChord('C-major').frets, [3,5,5,5,3,-1]);
+  assert.deepEqual(getChord('C-major').frets, [0,1,0,2,3,-1]);
   assert.deepEqual(getChord('C-minor').frets, [3,4,5,5,3,-1]);
   assert.deepEqual(getChord('F-major').frets, [1,1,2,3,3,1]);
-  assert.deepEqual(getChord('C-major').barre, { fret: 3, fromString: 0, toString: 4, finger: 1 });
+  assert.equal(getChord('C-major').barre, null);
   assert.deepEqual(getChord('F-major').barre, { fret: 1, fromString: 0, toString: 5, finger: 1 });
 });
 
 test('movable E and A forms assign fingers without confusing the barre with upper frets', () => {
-  assert.deepEqual(getChord('C-major').fingers, [1,2,3,4,1,0]);
+  assert.deepEqual(getChord('C-major').fingers, [0,1,0,2,3,0]);
   assert.deepEqual(getChord('C-minor').fingers, [1,2,4,3,1,0]);
   assert.deepEqual(getChord('F-major').fingers, [1,1,2,4,3,1]);
   assert.deepEqual(getChord('E-major').fingers, [0,0,1,3,2,0]);
