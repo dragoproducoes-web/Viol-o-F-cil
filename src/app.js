@@ -27,8 +27,9 @@ const ui = {
   modes: $('string-modes'),
   freeModes: $('free-string-modes'),
   songHint: $('music-hint'),
-  chordList: $('chord-list'),
-  chordQuality: $('chord-quality'),
+  songSource: $('song-source'),
+  majorChordList: $('major-chord-list'),
+  minorChordList: $('minor-chord-list'),
   chordInfo: $('chord-info'),
   chordName: $('chord-name'),
   chordDiagram: $('chord-diagram'),
@@ -43,7 +44,6 @@ let selectedSong = SONGS[0];
 let stringCount = 1;
 let freeStringCount = 6;
 let selectedChord = CHORDS[0];
-let chordQuality = 'major';
 let timer = null;
 let token = 0;
 
@@ -131,6 +131,17 @@ function updateSongHint(mapping = null) {
   ui.songHint.textContent = used.length === selected
     ? 'Este arranjo percorre as ' + selected + ' cordas escolhidas: ' + names + '.'
     : 'Esta melodia alcança ' + used.length + ' das ' + selected + ' cordas escolhidas: ' + (names || 'nenhuma corda disponível') + '. O registro e as notas da música limitam o restante.';
+  if (ui.songSource) {
+    ui.songSource.replaceChildren();
+    const version = document.createElement('span');
+    version.textContent = selectedSong.version + ' ';
+    const link = document.createElement('a');
+    link.href = selectedSong.sourceUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = selectedSong.source;
+    ui.songSource.append(version, link);
+  }
 }
 function updateFreeHint() {
   ui.freeHint.textContent = freeStringCount === 6
@@ -314,35 +325,29 @@ ui.speed.addEventListener('change', () => {
 });
 
 function renderChordList() {
-  ui.chordList.replaceChildren();
-  CHORDS.filter(chord => chord.quality === chordQuality).forEach(chord => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'chord-choice';
-    button.setAttribute('aria-pressed', String(chord.id === selectedChord.id));
-    button.setAttribute('aria-label', chord.name);
-    button.textContent = chord.label;
-    button.addEventListener('click', () => {
-      stop();
-      selectedChord = chord;
-      renderChordList();
-      renderChordInfo();
-      renderBoard();
+  for (const [container, quality] of [
+    [ui.majorChordList, 'major'],
+    [ui.minorChordList, 'minor']
+  ]) {
+    container.replaceChildren();
+    CHORDS.filter(chord => chord.quality === quality).forEach(chord => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'chord-choice';
+      button.setAttribute('aria-pressed', String(chord.id === selectedChord.id));
+      button.setAttribute('aria-label', chord.name);
+      button.textContent = chord.label;
+      button.addEventListener('click', () => {
+        stop();
+        selectedChord = chord;
+        renderChordList();
+        renderChordInfo();
+        renderBoard();
+      });
+      container.append(button);
     });
-    ui.chordList.append(button);
-  });
+  }
 }
-ui.chordQuality.addEventListener('click', event => {
-  const button = event.target.closest('[data-chord-quality]');
-  if (!button) return;
-  chordQuality = button.dataset.chordQuality;
-  ui.chordQuality.querySelectorAll('button').forEach(item =>
-    item.setAttribute('aria-pressed', String(item.dataset.chordQuality === chordQuality)));
-  if (selectedChord.quality !== chordQuality) selectedChord = CHORDS.find(chord => chord.quality === chordQuality);
-  renderChordList();
-  renderChordInfo();
-  renderBoard();
-});
 function renderChordInfo() {
   ui.chordName.textContent = selectedChord.name;
   ui.chordInfo.textContent = 'Cifra: ' + selectedChord.notation + ' · Notas: ' +
