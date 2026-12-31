@@ -139,10 +139,13 @@ footer { max-width: 1240px; margin: auto; padding: 20px 28px 35px; display: flex
 .chord-detail h3{font-size:clamp(25px,3vw,32px);color:var(--green-dark)}
 .chord-detail>p:first-of-type{font-size:14px;line-height:1.6;margin:7px 0 16px;color:#53685b}
 .chord-diagram{max-width:450px;margin:0 auto 15px}
+.chord-grid-head{margin-left:34px}
 .chord-grid-head span{min-height:32px;font-size:20px;color:#344b3d}
-.chord-grid{grid-template-rows:repeat(5,48px);border-left:2px solid #79563b;border-right:2px solid #79563b;background:linear-gradient(#fff,#fff)}
+.chord-grid{grid-template-columns:34px repeat(6,minmax(0,1fr));grid-template-rows:repeat(5,48px);border-left:2px solid #79563b;border-right:2px solid #79563b;background:linear-gradient(#fff,#fff)}
+.fret-number{display:grid;place-items:center;border-bottom:1px solid #c7b69b;color:#8a7052;font-size:11px;font-weight:900}
 .chord-grid-cell{border-left:1px solid #c7b69b;border-bottom:1px solid #c7b69b}
-.chord-grid-cell:nth-child(6n){border-right:1px solid #c7b69b}
+.chord-grid-cell:nth-child(7n){border-right:1px solid #c7b69b}
+.chord-grid-foot{margin-left:34px}
 .chord-grid-cell b{width:32px;height:32px;font-size:14px}
 .chord-grid-foot{font-size:11px;font-weight:800;letter-spacing:.2px}
 .finger-guide{font-size:12px!important;color:#68766c!important}
@@ -155,6 +158,6 @@ footer { max-width: 1240px; margin: auto; padding: 20px 28px 35px; display: flex
  .chord-choice{min-height:50px;font-size:18px}
  .chord-quality{display:grid;grid-template-columns:1fr 1fr}
  .chord-quality button{min-width:0;padding:8px 6px;font-size:13px}
- .chord-grid{grid-template-rows:repeat(5,43px)}
+ .chord-grid{grid-template-columns:30px repeat(6,minmax(0,1fr));grid-template-rows:repeat(5,43px)}.chord-grid-head,.chord-grid-foot{margin-left:30px}
  .chord-grid-cell b{width:29px;height:29px}
 }
