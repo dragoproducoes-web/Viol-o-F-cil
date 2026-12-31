@@ -16,7 +16,22 @@ const FORMS = Object.freeze({
   })
 });
 
+const OPEN_VOICINGS = Object.freeze({
+  'C-major': { frets:[0,1,0,2,3,-1], fingers:[0,1,0,2,3,0] },
+  'D-major': { frets:[2,3,2,0,-1,-1], fingers:[2,3,1,0,0,0] },
+  'D-minor': { frets:[1,3,2,0,-1,-1], fingers:[1,3,2,0,0,0] },
+  'G-major': { frets:[3,0,0,0,2,3], fingers:[3,0,0,0,1,2] }
+});
+
 function shape(rootIndex, quality) {
+  const root = ROOTS[rootIndex];
+  const open = OPEN_VOICINGS[root + '-' + quality];
+  if (open) {
+    const notes = open.frets.map((fret, stringIndex) =>
+      fret < 0 ? null : OPEN_STRINGS[stringIndex] + fret
+    );
+    return { form:'open', frets:[...open.frets], fingers:[...open.fingers], barre:null, notes };
+  }
   const eOffset = (rootIndex - 4 + 12) % 12;
   const aOffset = (rootIndex - 9 + 12) % 12;
   const form = eOffset <= aOffset ? 'E' : 'A';
