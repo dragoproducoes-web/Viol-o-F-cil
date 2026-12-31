@@ -16,6 +16,7 @@ export class GuitarAudio {
     this.mediaDestination = null;
     this.route = 'not-started';
     this.activeSources = new Set();
+    this.noiseBuffers = new Map();
     this.error = '';
     this.unlocked = false;
   }
@@ -125,10 +126,23 @@ export class GuitarAudio {
     overtone.start(startAt);
     overtone.stop(startAt + Math.min(0.44, duration + 0.015));
 
-    const noiseLength = Math.max(32, Math.floor(context.sampleRate * 0.035));
-    const noiseBuffer = context.createBuffer(1, noiseLength, context.sampleRate);
-    const noiseData = noiseBuffer.getChannelData(0);
-    for (let index = 0; index < noiseLength; index++) noiseData[index] = (Math.random() * 2 - 1) * (1 - index / noiseLength);
+    // A fixed, MIDI-seeded pick transient keeps repeated notes timbrally identical.
+    const noiseKey = context.sampleRate + ':' + midi;
+    let noiseBuffer = this.noiseBuffers.get(noiseKey);
+    if (!noiseBuffer) {
+      const noiseLength = Math.max(32, Math.floor(context.sampleRate * 0.035));
+      noiseBuffer = context.createBuffer(1, noiseLength, context.sampleRate);
+      const noiseData = noiseBuffer.getChannelData(0);
+      let seed = ((midi + 1) * 0x45d9f3b) >>> 0;
+      for (let index = 0; index < noiseLength; index++) {
+        seed ^= seed << 13;
+        seed ^= seed >>> 17;
+        seed ^= seed << 5;
+        const sample = ((seed >>> 0) / 0xffffffff) * 2 - 1;
+        noiseData[index] = sample * (1 - index / noiseLength);
+      }
+      this.noiseBuffers.set(noiseKey, noiseBuffer);
+    }
     const noise = context.createBufferSource();
     const noiseGain = context.createGain();
     noise.buffer = noiseBuffer;
@@ -178,6 +192,7 @@ export class GuitarAudio {
     this.context = null;
     this.master = null;
     this.mediaDestination = null;
+    this.noiseBuffers.clear();
     this.unlocked = false;
     this.route = 'not-started';
     if (context && context.state !== 'closed') await context.close();
