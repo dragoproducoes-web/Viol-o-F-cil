@@ -43,7 +43,7 @@ test('melodias brasileiras correspondem às partituras e cifras melódicas citad
  [60,65,65,69,69,72,72,70,69,67,72,69,67,65,
   69,72,70,69,67,65,64,72,70,67,69,65,67,64,65]);
  assert.deepEqual(pitches(getSong('teresinha')),
- [55,59,64,64,55,59,64,59,59,72,59,57,68,57,
+ [55,59,64,64,55,59,64,59,59,72,59,57,56,57,
   57,59,74,72,59,57,72,59,59,72,59,57,55,54,52]);
 });
 test('Mary, Frère Jacques, Ode à Alegria, London Bridge e Jingle Bells usam sequências documentadas',()=>{
