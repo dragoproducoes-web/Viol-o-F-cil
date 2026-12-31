@@ -4,61 +4,108 @@ export function noteName(midi) {
   if (!Number.isInteger(midi) || midi < 0) throw new TypeError('Nota MIDI inválida');
   return NOTE_NAMES[midi % 12] + (Math.floor(midi / 12) - 1);
 }
-const song = (id,title,region,level,description,notes,source) => Object.freeze({
-  id,title,region,level,description,source,
+const song = (id,title,region,level,description,notes,source,sourceUrl,version) => Object.freeze({
+  id,title,region,level,description,source,sourceUrl,version,
   notes:Object.freeze(notes.map(n => n === null ? Object.freeze({midi:null,beats:1}) :
     Object.freeze(Array.isArray(n) ? {midi:n[0],beats:n[1] ?? 1} : {midi:n,beats:1})))
 });
+
+// As listas seguem as versões indicadas em sourceUrl. Quando a referência
+// publica somente as alturas, usamos pulso didático uniforme.
 export const SONGS = Object.freeze([
- song('twinkle','Brilha, Brilha Estrelinha','Mundo','Começando','Uma melodia que sobe e desce como pequenas estrelas.',
- [67,67,74,74,76,76,[74,2],72,72,71,71,69,69,[67,2],74,74,72,72,71,71,[69,2],74,74,72,72,71,71,[69,2]],'Melodia tradicional de domínio público.'),
- song('birthday','Parabéns pra você','Mundo','Começando','A melodia de aniversário, sem letra.',
- [[67,.75],[67,.25],69,67,72,[71,2],[67,.75],[67,.25],69,67,74,[72,2],[67,.75],[67,.25],79,76,72,71,[69,2],[77,.75],[77,.25],76,72,74,[72,2]],'Good Morning to All (1893), domínio público.'),
- song('old-macdonald','Old MacDonald','Mundo','Começando','Tema infantil com notas repetidas.',
- [67,67,67,62,64,64,[62,2],59,59,57,57,55,55,62,67,67,67,67,62,64,64,[62,2]],'Canção infantil tradicional.'),
- song('ciranda','Ciranda, Cirandinha','Brasil','Começando','Cantiga de roda brasileira.',
- [71,67,65,62,64,60,62,59,[60,2],null,67,60,[60,2],71,67,65,62,64,60,62,59,[60,2],67,60,[60,2]],'Cantiga folclórica brasileira de transmissão oral.'),
- song('teresinha','Terezinha de Jesus','Brasil','Praticando','Cantiga tradicional brasileira.',
- [55,59,64,64,55,59,64,59,59,60,59,57,56,57,57,59,62,60,59,57,60,59,59,60,59,57,55,54,[52,2]],'Cantiga folclórica brasileira.'),
- song('peixe-vivo','Peixe Vivo','Brasil','Praticando','Cantiga mineira de melodia marcante.',
- [64,64,64,67,69,71,[72,2],64,67,67,65,65,69,69,67,64,[67,2],64,65,62,65,65,[64,2],64,62,[60,2]],'Cantiga folclórica brasileira.'),
- song('mary','Mary Had a Little Lamb','Mundo','Começando','Notas vizinhas para treinar a mão.',
- [64,62,60,62,64,64,[64,2],62,62,[62,2],64,67,[67,2],64,62,60,62,64,64,64,64,62,62,64,62,[60,2]],'Canção tradicional publicada no século XIX.'),
- song('frere-jacques','Frère Jacques','Mundo','Começando','Frases que se repetem.',
- [60,62,64,60,60,62,64,60,64,65,[67,2],64,65,[67,2],67,69,67,65,64,60,67,69,67,65,64,60,60,55,[60,2],60,55,[60,2]],'Canção folclórica francesa tradicional.'),
- song('ode-joy','Ode à Alegria','Mundo','Praticando','Tema de Beethoven em versão simplificada.',
- [64,64,65,67,67,65,64,62,60,60,62,64,[64,1.5],[62,.5],[62,2],64,64,65,67,67,65,64,62,60,60,62,64,[62,1.5],[60,.5],[60,2]],'Tema de Beethoven, obra em domínio público.'),
- song('alecrim','Alecrim Dourado','Brasil','Começando','Cantiga popular brasileira.',
- [67,67,69,71,71,72,71,69,67,69,71,72,74,72,71,69,67,67,69,71,72,71,69,67],'Cantiga tradicional de domínio público.'),
- song('cravo-rosa','O Cravo e a Rosa','Brasil','Começando','Cantiga de roda tradicional.',
- [67,67,69,71,71,72,71,69,67,69,71,72,74,74,72,71,69,67,69,71,72,71,69,67],'Cantiga tradicional de domínio público.'),
- song('marcha-soldado','Marcha Soldado','Brasil','Começando','Marchinha infantil brasileira.',
- [60,60,64,64,65,65,64,62,62,64,64,62,60,60,64,64,65,65,64,62,62,64,62,60],'Canção folclórica infantil brasileira.'),
- song('escravos','Escravos de Jó','Brasil','Praticando','Brincadeira cantada de ritmo marcado.',
- [60,60,62,64,64,62,60,62,64,65,67,65,64,62,60,62,64,65,64,62,60,60,62,60],'Cantiga tradicional brasileira; sequência didática simplificada.'),
- song('canoa','A Canoa Virou','Brasil','Começando','Cantiga de roda com frases curtas.',
- [60,60,64,64,67,67,64,62,62,65,65,69,69,65,64,64,67,67,72,72,67],'Cantiga folclórica brasileira.'),
- song('samba-lele','Samba Lelê','Brasil','Praticando','Cantiga popular brasileira.',
- [67,67,69,71,72,71,69,67,69,71,72,74,72,71,69,67,67,69,71,69,67],'Cantiga de domínio público, versão didática.'),
- song('london-bridge','London Bridge','Mundo','Começando','Canção tradicional inglesa.',
- [67,69,67,65,64,65,67,62,64,65,64,65,67,67,69,67,65,64,65,67],'Canção infantil tradicional.'),
- song('row-row','Row, Row, Row Your Boat','Mundo','Começando','Melodia circular e tranquila.',
- [60,60,60,62,64,64,62,64,65,67,[72,2],67,65,64,60,[67,2]],'Canção infantil tradicional, domínio público.'),
- song('yankee','Yankee Doodle','Mundo','Praticando','Melodia tradicional norte-americana.',
- [60,60,62,64,60,64,62,55,60,60,62,64,60,59,60,[62,2]],'Canção tradicional de domínio público.'),
- song('jingle','Jingle Bells','Mundo','Praticando','Tema natalino tradicional.',
- [64,64,64,[64,2],64,64,64,[64,2],64,67,60,62,[64,4],65,65,65,65,65,64,64,64,64,62,62,64,62,[67,2]],'Canção tradicional do século XIX, domínio público.'),
- song('saints','When the Saints Go Marching In','Mundo','Praticando','Marcha tradicional de jazz.',
- [60,64,65,67,[60,2],64,65,67,[60,2],64,65,67,64,60,64,62,[60,2]],'Canção tradicional; arranjo melódico didático.'),
- song('scarborough','Scarborough Fair','Mundo','Praticando','Melodia folclórica inglesa em clima calmo.',
- [69,72,69,67,69,65,64,65,67,69,72,69,67,65,64,62,60],'Balada folclórica tradicional, domínio público.'),
- song('hot-cross','Hot Cross Buns','Mundo','Começando','Três notas para começar.',
- [64,62,60,64,62,60,60,60,60,60,60,60,62,62,62,62,64,62,60],'Canção infantil tradicional.'),
- song('lightly-row','Lightly Row','Mundo','Começando','Melodia curta para praticar.',
- [60,62,64,65,67,67,67,65,65,65,64,64,64,62,62,62,60,62,64,65,67,67,67],'Canção infantil tradicional alemã.'),
- song('mulberry','Here We Go Round the Mulberry Bush','Mundo','Começando','Canção tradicional de roda.',
- [60,60,62,64,64,62,60,64,67,67,65,64,62,60,60,62,64,64,62,60],'Canção infantil tradicional inglesa.')
+  song('twinkle','Brilha, Brilha Estrelinha','Mundo','Começando','Melodia em Dó maior, em uma posição confortável.',
+    [60,60,67,67,69,69,[67,2],65,65,64,64,62,62,[60,2],
+     67,67,65,65,64,64,[62,2],67,67,65,65,64,64,[62,2],
+     60,60,67,67,69,69,[67,2],65,65,64,64,62,62,[60,2]],
+    'Melody Makers — sequência de notas em posição de Dó.',
+    'https://melodymakers.ae/blog/easy-piano-songs-for-kids',
+    'Versão didática em Dó maior; alturas conforme a sequência escrita no guia.'),
+
+  song('birthday','Parabéns pra você','Mundo','Começando','Começa em Sol abaixo do Dó central e sobe na terceira frase.',
+    [55,55,57,55,60,59,55,55,57,55,62,60,
+     55,55,67,64,60,59,57,65,65,64,60,62,60],
+    'Melody Makers — Happy Birthday, com Sol grave e Sol agudo indicados separadamente.',
+    'https://melodymakers.ae/blog/easy-piano-songs-for-kids',
+    'Versão em Dó; G3 nas duas primeiras frases e G4 na terceira.'),
+
+  song('old-macdonald','Old MacDonald','Mundo','Começando','Melodia infantil em Dó maior, sem saltos de oitava indevidos.',
+    [60,60,60,67,69,69,67,64,64,62,62,60,
+     67,60,60,60,67,69,69,67,64,64,62,62,60],
+    'Melody Makers — versão em posição de Dó.',
+    'https://melodymakers.ae/blog/easy-piano-songs-for-kids',
+    'Versão em Dó maior; alturas conforme a sequência escrita no guia.'),
+
+  song('ciranda','Ciranda, Cirandinha','Brasil','Começando','Versão de roda em Dó, com Si bemol indicado na partitura.',
+    [60,65,65,69,69,72,72,70,69,67,72,69,67,65,
+     69,72,70,69,67,65,64,72,70,67,69,65,67,64,65],
+    'UNESP — Brincando e aprendendo, partitura e nomes de notas para Ciranda Cirandinha.',
+    'https://files.cercomp.ufg.br/weby/up/988/o/Brincando_e_Aprendendo.compressed.pdf',
+    'Arranjo pedagógico da publicação da UNESP; mantém Si bemol conforme a observação da partitura.'),
+
+  song('marcha-soldado','Marcha Soldado','Brasil','Começando','Marchinha tradicional em Dó, conforme a partitura pedagógica.',
+    [67,67,64,60,60,64,67,67,67,64,62,64,
+     65,65,65,62,67,67,69,67,65,64,62,60,
+     67,67,64,60,60,64,67,67,67,64,62,64],
+    'UNESP — Brincando e aprendendo, partitura de Marcha Soldado com solfejo.',
+    'https://files.cercomp.ufg.br/weby/up/988/o/Brincando_e_Aprendendo.compressed.pdf',
+    'Sequência de notas lida dos três sistemas da partitura; versão didática em Dó maior.'),
+
+  song('teresinha','Terezinha de Jesus','Brasil','Praticando','Cifra melódica com as notas graves e agudas diferenciadas.',
+    [55,59,64,64,55,59,64,59,59,72,59,57,56,57,
+     57,59,74,72,59,57,72,59,59,72,59,57,55,54,52],
+    'Joanir Produções — cifra melódica; maiúsculas graves e minúsculas agudas.',
+    'https://www.joanir.com/2019/11/teresinha-de-jesus-musica-infantil.html',
+    'Primeira estrofe da cifra melódica; maiúsculas em oitava grave e minúsculas uma oitava acima.'),
+
+  song('hot-cross','Hot Cross Buns','Mundo','Começando','Três notas para começar: Mi, Ré e Dó.',
+    [64,62,60,64,62,60,60,60,60,60,62,62,62,62,64,62,60],
+    'Melody Makers — sequência de notas publicada para Hot Cross Buns.',
+    'https://melodymakers.ae/blog/easy-piano-songs-for-kids',
+    'Versão didática em Dó maior; sequência de alturas conforme o guia.'),
+
+  song('mary','Mary Had a Little Lamb','Mundo','Começando','Melodia em Dó maior com quatro alturas.',
+    [64,62,60,62,64,64,[64,2],62,62,[62,2],64,67,[67,2],
+     64,62,60,62,64,64,64,64,62,62,64,62,[60,2]],
+    'Melody Makers — sequência de notas publicada para Mary Had a Little Lamb.',
+    'https://melodymakers.ae/blog/easy-piano-songs-for-kids',
+    'Versão em Dó maior; alturas conforme o guia, com finais de frase sustentados.'),
+
+  song('frere-jacques','Frère Jacques','Mundo','Começando','Frases repetidas; a última linha usa o Sol abaixo do Dó central.',
+    [60,62,64,60,60,62,64,60,64,65,67,64,65,67,
+     67,69,67,65,64,60,67,69,67,65,64,60,60,55,60,60,55,60],
+    'Melody Makers — sequência de notas e indicação do Sol grave na última frase.',
+    'https://melodymakers.ae/blog/easy-piano-songs-for-kids',
+    'Versão didática em Dó; o último Sol é G3, abaixo do Dó central.'),
+
+  song('ode-joy','Ode à Alegria','Mundo','Praticando','Tema de Beethoven em Dó maior, na região central.',
+    [64,64,65,67,67,65,64,62,60,60,62,64,64,62,[62,2],
+     64,64,65,67,67,65,64,62,60,60,62,64,62,60,[60,2]],
+    'Melody Makers — sequência didática para Ode to Joy.',
+    'https://melodymakers.ae/blog/easy-piano-songs-for-kids',
+    'Versão em Dó maior; segunda nota Ré de cada frase final sustentada.'),
+
+  song('london-bridge','London Bridge','Mundo','Começando','Tema tradicional com a sequência de notas em Dó maior.',
+    [67,69,67,65,64,65,67,62,64,65,64,65,67,
+     67,69,67,65,64,65,67,62,67,64,60],
+    'SongToNotes — sequência de notas G A G F E F G e continuação em Dó maior.',
+    'https://songtonotes.com/free-sheet-music/london-bridge',
+    'Versão em Dó maior, intervalo C4–A4, seguindo a sequência de letras publicada.'),
+
+  song('jingle','Jingle Bells','Mundo','Praticando','Refrão em Dó, com o desenho melódico em torno do Dó central.',
+    [64,64,64,64,64,64,64,67,60,62,64,
+     65,65,65,65,65,64,64,64,64,62,62,64,62,67,
+     64,64,64,64,64,64,64,67,60,62,64,
+     65,65,65,65,65,64,64,64,64,67,67,65,62,60],
+    'Melody Makers — sequência escrita para o refrão de Jingle Bells.',
+    'https://melodymakers.ae/blog/easy-piano-songs-for-kids',
+    'Refrão em Dó maior; alturas conforme o guia didático.')
 ]);
+
+export function getSong(id) {
+  const item = SONGS.find(entry => entry.id === id);
+  if (!item) throw new RangeError('Música não encontrada');
+  return item;
+}
 export function mapMelodyToPositions(notes, stringCount, maxFret = 19) {
   if (!Number.isInteger(stringCount) || stringCount < 1 || stringCount > 6) {
     throw new RangeError('Use de 1 a 6 cordas no modo Música');

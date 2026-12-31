@@ -236,3 +236,36 @@ body[data-view="free"] .fret-legend { display: none; }
   .chord-fret-cell b { width: 24px; height: 24px; font-size: 10px; }
   .chord-string-state { width: 28px; height: 28px; font-size: 14px; }
 }
+
+
+/* Leitura: usar a resolução da foto original e não limitar o violão a um thumbnail. */
+.guitar-card { width: 100%; max-width: 1240px; margin: 0 auto; padding: 12px; }
+.guitar-card .guitar-illustration {
+  display: block;
+  width: 100%;
+  max-width: 1200px;
+  max-height: none;
+  height: auto;
+  min-height: 0;
+  margin: 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.song-source { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.song-source a { color: var(--green-dark); font-weight: 850; text-decoration: underline; text-underline-offset: 2px; }
+.chord-families { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin: 18px 0 22px; }
+.chord-family { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: #fdfdf8; }
+.chord-family h3 { margin: 0 0 3px; color: var(--green-dark); font-size: 19px; }
+.chord-family > p { margin: 0 0 12px; color: var(--muted); font-size: 11px; }
+.chord-family .chord-list { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.chord-family .chord-choice { min-height: 48px; font-size: 17px; border-radius: 12px; }
+.chord-layout { grid-template-columns: minmax(0,1fr); margin-top: 0; }
+.chord-detail { width: 100%; max-width: 820px; margin: 0 auto; }
+@media (max-width: 760px) {
+  .guitar-card { padding: 4px 2px 10px; }
+  .guitar-card .guitar-illustration { width: 100%; max-width: 100%; max-height: none; }
+  .chord-families { grid-template-columns: 1fr; gap: 12px; }
+  .chord-family { padding: 13px; }
+  .chord-family .chord-list { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; }
+  .chord-family .chord-choice { min-height: 46px; font-size: 16px; }
+}
