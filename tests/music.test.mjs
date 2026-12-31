@@ -114,3 +114,10 @@ test('24 acordes permanecem tríades corretas e os vetores seguem a ordem físic
  assert.deepEqual(getChord('F-major').frets,[1,3,3,2,1,1]);
  assert.deepEqual(getChord('C-minor').barre,{fret:3,fromString:1,toString:5,finger:1});
 });
+
+test('Parabéns shows an octave-equivalent one-string sequence with correct house numbers',()=>{
+ const result=mapMelodyToPositions(pitches(getSong('birthday')),1);
+ assert.equal(result.transposeSemitones,12);
+ assert.deepEqual(result.positions.slice(0,6).map(position=>position.fret),[3,3,5,3,8,7]);
+ assert.ok(result.positions.every(position=>position.stringIndex===5));
+});
