@@ -31,6 +31,6 @@ test('chord selector separates major and minor families and diagram reads low-to
  assert.match(html,/data-chord-quality="major"/);
  assert.match(html,/data-chord-quality="minor"/);
  assert.match(app,/for\(let i=5;i>=0;i--\)/);
- assert.match(app,/6-selectedChord\.barre\.toString/);
+ assert.match(app,/7-selectedChord\.barre\.toString/);
  assert.match(app,/selectedChord\.noteNames\.join/);
 });
