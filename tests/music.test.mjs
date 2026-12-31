@@ -97,6 +97,16 @@ test('uma corda é escolhida pela afinação que realmente alcança a melodia, s
  assert.deepEqual(result.positions.map(position=>position.fret),[0,10]);
  assert.deepEqual(result.positions.map(position=>position.midi),[55,65]);
 });
+test('repetir a mesma nota depois da corda solta mantém a mesma casa, corda e MIDI',()=>{
+ const melody=[71,70,71,73,71,64,71];
+ const result=mapMelodyToPositions(melody,1);
+ assert.deepEqual(result.positions.map(position=>position.fret),[7,6,7,9,7,0,7]);
+ assert.deepEqual(result.positions.map(position=>position.midi),melody);
+ const repeatedB=result.positions.filter(position=>position.midi===71);
+ assert.ok(repeatedB.every(position=>position.stringIndex===repeatedB[0].stringIndex&&position.fret===7));
+ assert.ok(repeatedB.every(position=>position.noteName==='B4'));
+});
+
 test('Parabéns não é deslocado uma oitava para caber em uma corda',()=>{
  const melody=pitches(getSong('birthday'));
  assert.throws(()=>mapMelodyToPositions(melody,1),/casas 0–11/i);
