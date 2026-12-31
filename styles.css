@@ -226,7 +226,7 @@ body[data-view="free"] .fret-legend { display: none; }
   .string-modes { grid-template-columns: repeat(3, minmax(0,1fr)); }
   .free-string-modes .mode-button { font-size: 13px; }
   .guitar-illustration { width: min(100%, 640px); max-height: none; }
-  .fretboard { grid-template-columns: 57px repeat(12, minmax(40px,1fr)); min-width: 650px;
+  .fretboard { grid-template-columns: 57px repeat(12, minmax(40px,1fr)); min-width: 650px; }
   .string-guide { padding-left: 59px; font-size: 8px; }
   .string-label, .fret-cell { min-height: 56px; }
   .chord-grid-axis, .chord-string-row { grid-template-columns: minmax(93px,1.1fr) minmax(0,4fr) 34px; gap: 5px; }
