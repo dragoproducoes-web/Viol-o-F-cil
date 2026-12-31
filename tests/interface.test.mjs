@@ -62,3 +62,19 @@ test('audio attack is deterministic for repeated notes',()=>{
  assert.match(audio,/noiseBuffers/);
  assert.doesNotMatch(audio,/Math\.random\(\)/);
 });
+
+test('Música e Violão Livre mostram somente as casas 0 a 11',()=>{
+ assert.match(app,/const MAX_FRETS\s*=\s*11/);
+ assert.match(music,/maxFret\s*=\s*11/);
+ assert.match(css,/repeat\(13,/);
+ assert.doesNotMatch(css,/repeat\(20,/);
+});
+test('o mapeador não transpõe notas e vincula cada casa ao MIDI real da corda',()=>{
+ assert.match(music,/transposeSemitones:\s*0/);
+ assert.match(music,/STRING_OPEN_MIDI\[stringIndex\]\s*\+\s*fret/);
+ assert.doesNotMatch(music,/octaveShifts|centeredShift|minShift|maxShift/);
+});
+test('o braço habilita exatamente as cordas selecionadas pelo mapeador da música',()=>{
+ assert.match(app,/selectedStringIndexes/);
+ assert.doesNotMatch(app,/index\s*>=\s*6\s*-\s*count/);
+});
