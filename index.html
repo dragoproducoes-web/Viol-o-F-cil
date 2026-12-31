@@ -48,13 +48,6 @@
       <div class="song-panel panel-card">
         <div class="section-heading compact"><div><p class="eyebrow">ESCOLHA UMA CANÇÃO</p><h2>O que vamos tocar?</h2></div></div>
         <div id="song-list" class="song-list"></div>
-        <div class="player-controls">
-          <label class="speed-control" for="speed">Velocidade
-            <select id="speed"><option value="76">Devagar</option><option value="96" selected>Tranquila</option><option value="116">Um pouquinho mais rápido</option></select>
-          </label>
-          <div class="button-row"><button id="play-song" class="button button-primary">▶ Ouvir e ver</button><button id="stop-song" class="button button-secondary" disabled>■ Parar</button></div>
-          <p id="sound-status" class="sound-status" role="status" aria-live="polite">Toque em uma nota para ativar o som.</p>
-        </div>
       </div>
       <div class="practice-panel panel-card">
         <p class="eyebrow">ESCOLHA AS CORDAS</p><h2>Quantas cordas vamos usar?</h2>
@@ -124,6 +117,22 @@
     <div class="section-heading fret-heading">
       <div><p class="eyebrow">BRAÇO DO VIOLÃO</p><h2>Toque uma corda e uma casa</h2></div>
       <p>Mi grave em cima; Mi agudo embaixo. Casas altas à esquerda; casa 0 (corda solta) à direita.</p>
+    </div>
+    <div class="arm-player">
+      <div class="player-controls">
+        <label class="speed-control" for="speed">Velocidade
+          <select id="speed"><option value="76">Devagar</option><option value="96" selected>Tranquila</option><option value="116">Um pouquinho mais rápido</option></select>
+        </label>
+        <div class="button-row"><button id="play-song" class="button button-primary">▶ Ouvir e ver</button><button id="stop-song" class="button button-secondary" disabled>■ Parar</button></div>
+        <p id="sound-status" class="sound-status" role="status" aria-live="polite">Toque em uma nota para ativar o som.</p>
+      </div>
+      <div class="sequence-panel">
+        <div class="sequence-heading"><h3>Sequência de casas</h3><p>Toque seguindo os números, da esquerda para a direita.</p></div>
+        <p id="sequence-hint" class="sequence-hint">Escolha uma música para ver as casas.</p>
+        <div class="sequence-scroll" role="region" aria-label="Sequência numerada de casas" tabindex="0">
+          <ol id="note-sequence" class="note-sequence"></ol>
+        </div>
+      </div>
     </div>
     <div class="string-guide"><span>MI GRAVE ↑</span><span>CASAS ALTAS ← · CASA 0 / CABEÇA →</span></div>
     <div class="fretboard-scroll" tabindex="0" aria-label="Braço do violão: corda grave no alto, aguda embaixo, casas altas à esquerda e corda solta à direita">

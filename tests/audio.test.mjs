@@ -22,7 +22,7 @@ class FakeAudioContext {
   createGain() { const node=new FakeNode('gain');this.nodes.push(node);return node; }
   createBiquadFilter() { const node=new FakeNode('filter');this.nodes.push(node);return node; }
   createOscillator() { const node=new FakeNode('oscillator');this.nodes.push(node);return node; }
-  createBuffer(_channels,length) { return {getChannelData:()=>new Float32Array(length)}; }
+  createBuffer(_channels,length) { const data=new Float32Array(length);return {getChannelData:()=>data}; }
   createBufferSource() { const node=new FakeNode('buffer-source');this.nodes.push(node);return node; }
   createMediaStreamDestination() { this.mediaDestination=new FakeNode('media-stream-destination');this.mediaDestination.stream={id:'ios-stream'};this.nodes.push(this.mediaDestination);return this.mediaDestination; }
   resume() { this.resumeCalls++;this.state='running';return Promise.resolve(); }
@@ -100,4 +100,20 @@ test('an interrupted iOS AudioContext is resumed on a later gesture',async()=>{
   await audio.unlock();
   assert.equal(context.resumeCalls,before+1);
   assert.equal(context.state,'running');
+});
+
+test('the same MIDI note reuses an identical deterministic pluck transient',async()=>{
+  FakeAudioContext.instances=[];
+  const audio=new GuitarAudio({AudioContextClass:FakeAudioContext,isIOS:false});
+  await audio.unlock();
+  audio.playNote(67,.4,.65);
+  audio.playNote(67,.4,.65);
+  audio.playNote(69,.4,.65);
+  const context=FakeAudioContext.instances[0];
+  const buffers=context.nodes.filter(node=>node.kind==='buffer-source').map(node=>node.buffer);
+  assert.equal(buffers.length,3);
+  assert.strictEqual(buffers[0],buffers[1],'same MIDI pitch must reuse the exact same attack sample');
+  assert.notStrictEqual(buffers[0],buffers[2],'different pitches may have distinct attack samples');
+  assert.equal(audio.noiseBuffers.size,2,'one cached transient per pitch and sample rate');
+  audio.stopAll();
 });

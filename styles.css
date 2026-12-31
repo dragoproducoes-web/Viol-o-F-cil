@@ -269,3 +269,65 @@ body[data-view="free"] .fret-legend { display: none; }
   .chord-family .chord-list { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; }
   .chord-family .chord-choice { min-height: 46px; font-size: 16px; }
 }
+
+
+/* Play controls and readable house sequence stay directly beside the fretboard. */
+body[data-view="free"] .arm-player,
+body[data-view="chords"] .arm-player { display: none; }
+.arm-player {
+  display: grid;
+  gap: 13px;
+  margin: 0 0 14px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: #fffdf7;
+}
+.arm-player .player-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 0;
+}
+.arm-player .speed-control { margin: 0; }
+.arm-player .button-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.arm-player .sound-status { flex-basis: 100%; margin: 0; }
+.sequence-panel { min-width: 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.sequence-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; }
+.sequence-heading h3 { margin: 0; color: var(--green-dark); font-size: 18px; }
+.sequence-heading p, .sequence-hint { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.sequence-hint { margin-top: 3px; }
+.sequence-scroll { overflow-x: auto; overscroll-behavior-inline: contain; padding: 2px 1px 7px; scrollbar-color: #b0c8b9 #f1f1e8; }
+.note-sequence { display: flex; width: max-content; min-width: 100%; gap: 7px; margin: 8px 0 0; padding: 1px 2px 5px; list-style: none; }
+.note-sequence:empty { display: none; }
+.sequence-step {
+  display: grid;
+  flex: 0 0 72px;
+  min-height: 79px;
+  align-content: center;
+  justify-items: center;
+  gap: 1px;
+  padding: 5px 3px;
+  border: 1px solid #dfe4d8;
+  border-radius: 11px;
+  background: #f6f8f1;
+  text-align: center;
+}
+.sequence-step-index { color: #839084; font-size: 9px; font-weight: 800; line-height: 1; }
+.sequence-step-number { color: var(--green-dark); font-size: 27px; font-weight: 950; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.sequence-step-kind { color: #8a795f; font-size: 8px; font-weight: 900; letter-spacing: .6px; line-height: 1.2; }
+.sequence-step-detail { color: #627367; font-size: 9px; font-weight: 750; line-height: 1.2; white-space: nowrap; }
+.sequence-step.is-current { border: 2px solid var(--coral); background: #fff0e8; box-shadow: 0 2px 0 #dfad98; }
+.sequence-step.is-current .sequence-step-number { color: #b34f38; }
+.sequence-step.sequence-rest { background: #f0f0eb; }
+.sequence-step.sequence-unavailable { opacity: .55; }
+@media (max-width: 700px) {
+  .arm-player { padding: 12px; gap: 10px; }
+  .arm-player .player-controls { align-items: stretch; }
+  .arm-player .speed-control { width: 100%; }
+  .arm-player .button-row { width: 100%; }
+  .arm-player .button-row .button { flex: 1; }
+  .sequence-step { flex-basis: 66px; min-height: 73px; }
+}

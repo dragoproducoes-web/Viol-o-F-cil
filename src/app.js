@@ -28,6 +28,8 @@ const ui = {
   freeModes: $('free-string-modes'),
   songHint: $('music-hint'),
   songSource: $('song-source'),
+  sequence: $('note-sequence'),
+  sequenceHint: $('sequence-hint'),
   majorChordList: $('major-chord-list'),
   minorChordList: $('minor-chord-list'),
   chordInfo: $('chord-info'),
@@ -72,6 +74,7 @@ function stop() {
   if (timer !== null) clearTimeout(timer);
   timer = null;
   audio.stopAll();
+  ui.sequence?.querySelectorAll('.is-current').forEach(step => step.classList.remove('is-current'));
   ui.stop.disabled = true;
   ui.play.disabled = false;
   ui.play.textContent = '▶ Ouvir e ver';
@@ -123,6 +126,59 @@ function renderSongs() {
     ui.songList.append(button);
   });
 }
+
+function renderSongSequence(mapping = null) {
+  if (!ui.sequence || !ui.sequenceHint) return;
+  ui.sequence.replaceChildren();
+  if (!mapping) {
+    ui.sequenceHint.textContent = 'Esta melodia não cabe nas cordas selecionadas. Ative mais cordas para ver a sequência.';
+    return;
+  }
+
+  ui.sequenceHint.textContent = 'Leia da esquerda para a direita. O número grande é a casa; embaixo aparecem a corda e a nota.';
+  const fragment = document.createDocumentFragment();
+  selectedSong.notes.forEach((note, index) => {
+    const position = mapping.positions[index];
+    const step = document.createElement('li');
+    step.className = 'sequence-step';
+    step.dataset.sequenceIndex = String(index);
+
+    const order = document.createElement('span');
+    order.className = 'sequence-step-index';
+    order.textContent = String(index + 1);
+
+    const number = document.createElement('strong');
+    number.className = 'sequence-step-number';
+    number.textContent = position ? String(position.fret) : '—';
+
+    const kind = document.createElement('small');
+    kind.className = 'sequence-step-kind';
+    kind.textContent = position ? (position.fret === 0 ? 'SOLTA' : 'CASA') : 'PAUSA';
+
+    const detail = document.createElement('small');
+    detail.className = 'sequence-step-detail';
+    detail.textContent = position
+      ? STRINGS[position.stringIndex][0] + ' · ' + noteName(position.midi)
+      : (note.midi === null ? 'silêncio' : 'sem posição');
+
+    if (!position) step.classList.add(note.midi === null ? 'sequence-rest' : 'sequence-unavailable');
+    step.setAttribute('aria-label', position
+      ? 'Passo ' + (index + 1) + ': casa ' + position.fret + ', ' +
+        STRINGS[position.stringIndex][0] + ', nota ' + noteName(position.midi)
+      : 'Passo ' + (index + 1) + ': ' + (note.midi === null ? 'pausa' : 'sem posição disponível'));
+    step.append(order, number, kind, detail);
+    fragment.append(step);
+  });
+  ui.sequence.append(fragment);
+}
+function highlightSequenceStep(index) {
+  if (!ui.sequence) return;
+  const steps = ui.sequence.querySelectorAll('.sequence-step');
+  steps.forEach((step, stepIndex) => step.classList.toggle('is-current', stepIndex === index));
+  const current = ui.sequence.querySelector('[data-sequence-index="' + index + '"]');
+  current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+}
+
 function updateSongHint(mapping = null) {
   let result = mapping;
   let unavailable = false;
@@ -140,6 +196,7 @@ function updateSongHint(mapping = null) {
     : used.length === selected
       ? 'Este arranjo percorre as ' + selected + ' cordas escolhidas: ' + names + '.'
       : 'Esta melodia alcança ' + used.length + ' das ' + selected + ' cordas escolhidas: ' + (names || 'nenhuma corda disponível') + '. O registro e as notas da música limitam o restante.';
+  renderSongSequence(unavailable ? null : result);
   if (ui.songSource) {
     ui.songSource.replaceChildren();
     const version = document.createElement('span');
@@ -294,6 +351,7 @@ async function playSong() {
       status('Boa! Experimente tocar a melodia sem ajuda.');
       return;
     }
+    highlightSequenceStep(index);
     const source = song.notes[index];
     const position = mapping.positions[index];
     const milliseconds = 60000 / bpm * source.beats;
