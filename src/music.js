@@ -129,15 +129,20 @@ export function mapMelodyToPositions(notes, stringCount, maxFret = 19) {
   for (const { stringIndex } of scarcity) reserveString(stringIndex, new Set());
 
   const usage = new Map(selectedIndexes.map(index => [index, 0]));
-  const positions = notes.map((note, index) => {
-    if (note === null) return null;
+  const positions = [];
+  for (let index = 0; index < notes.length; index++) {
+    const note = notes[index];
+    if (note === null) {
+      positions.push(null);
+      continue;
+    }
     const choices = candidatesByNote[index];
     const reserved = noteToString.get(index);
     const options = reserved === undefined
       ? choices
       : choices.filter(choice => choice.stringIndex === reserved);
-    const previous = [...positions.slice(0, index)].reverse().find(Boolean)?.stringIndex;
-    return options
+    const previous = [...positions].reverse().find(Boolean)?.stringIndex;
+    const position = options
       .map(choice => ({
         ...choice,
         score: usage.get(choice.stringIndex) * 10 +
@@ -145,15 +150,11 @@ export function mapMelodyToPositions(notes, stringCount, maxFret = 19) {
           (previous === choice.stringIndex ? -0.65 : 0)
       }))
       .sort((a, b) => a.score - b.score || a.stringIndex - b.stringIndex)[0];
-  });
-
-  const usedStringIndexes = [];
-  for (let index = 0; index < positions.length; index++) {
-    const position = positions[index];
-    if (!position) continue;
+    positions.push(position);
     usage.set(position.stringIndex, usage.get(position.stringIndex) + 1);
-    if (!usedStringIndexes.includes(position.stringIndex)) usedStringIndexes.push(position.stringIndex);
   }
+
+  const usedStringIndexes = [...new Set(positions.filter(Boolean).map(position => position.stringIndex))];
 
   return {
     transposeSemitones: shift,
