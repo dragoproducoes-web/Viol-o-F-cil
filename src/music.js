@@ -126,9 +126,11 @@ export function mapMelodyToPositions(notes, stringCount, maxFret = 11) {
     const candidatesByNote = notes.map(note => {
       if (note === null) return null;
       return selectedIndexes.flatMap(stringIndex => {
-        const fret = note - STRING_OPEN_MIDI[stringIndex];
-        return fret >= 0 && fret <= maxFret
-          ? [{ stringIndex, fret, midi: note, noteName: noteName(note) }]
+        const openMidi = STRING_OPEN_MIDI[stringIndex];
+        const fret = note - openMidi;
+        const midi = openMidi + fret;
+        return midi === note && fret >= 0 && fret <= maxFret
+          ? [{ stringIndex, fret, midi, noteName: noteName(midi) }]
           : [];
       });
     });
