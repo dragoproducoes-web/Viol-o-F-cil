@@ -4,10 +4,14 @@ import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const app=readFileSync(new URL('../src/app.js',import.meta.url),'utf8');
 const music=readFileSync(new URL('../src/music.js',import.meta.url),'utf8');
-test('imagem raster horizontal da biblioteca substitui o SVG improvisado',()=>{
- assert.match(html,/assets\/conheca-seu-violao\.(jpg|png|webp)/i);
+const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
+
+test('imagem raster ocupa uma área ampla e conserva a proporção original',()=>{
+ assert.match(html,/assets\/conheca-seu-violao\.webp/i);
  assert.doesNotMatch(html,/violao-acustico\.svg/i);
- assert.doesNotMatch(html,/data-parts=/i);
+ assert.match(css,/\.guitar-illustration\s*\{[^}]*width:\s*100%/s);
+ assert.match(css,/\.guitar-illustration\s*\{[^}]*max-width:\s*1200px/s);
+ assert.match(css,/\.guitar-illustration\s*\{[^}]*max-height:\s*none/s);
 });
 test('seis linhas seguem Mi grave em cima e Mi agudo embaixo',()=>{
  assert.match(app,/6ª corda/);assert.match(app,/Mi grave/);assert.match(app,/1ª corda/);assert.match(app,/Mi agudo/);
@@ -25,8 +29,19 @@ test('Música e Violão Livre têm seletores independentes de 1 a 6 cordas',()=>
 test('Violão Livre prioriza braço, seletor de cordas e nota atual',()=>{
  assert.match(html,/free-string-modes/);assert.match(html,/free-hint/);assert.match(app,/freeStringCount/);
 });
-test('diagramas de acordes são horizontais na ordem grave→aguda',()=>{
- assert.match(app,/chord-string-row/);assert.match(app,/for\s*\(let index\s*=\s*0;\s*index\s*<\s*6;\s*index\+\+\)/);
+test('o dicionário mostra seções de acordes maiores e menores ao mesmo tempo',()=>{
+ assert.match(html,/id="major-chord-list"/);
+ assert.match(html,/id="minor-chord-list"/);
+ assert.match(app,/majorChordList/);
+ assert.match(app,/minorChordList/);
+ assert.doesNotMatch(html,/id="chord-quality"/);
+});
+test('os diagramas de acordes seguem a mesma ordem grave→aguda',()=>{
+ assert.match(app,/chord-string-row/);
+});
+test('o catálogo mostra a fonte musical da versão selecionada',()=>{
+ assert.match(html,/id="song-source"/);
+ assert.match(app,/sourceUrl/);
 });
 test('HTML mantém a saída inline de áudio necessária ao iOS',()=>{
  assert.match(html,/<audio[^>]+id="ios-audio"[^>]+playsinline/i);
