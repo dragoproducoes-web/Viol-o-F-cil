@@ -124,13 +124,22 @@ function renderSongs() {
   });
 }
 function updateSongHint(mapping = null) {
-  const result = mapping || mapMelodyToPositions(selectedSong.notes.map(note => note.midi), stringCount);
+  let result = mapping;
+  let unavailable = false;
+  try {
+    result ||= mapMelodyToPositions(selectedSong.notes.map(note => note.midi), stringCount);
+  } catch {
+    unavailable = true;
+    result = { usedStringIndexes: [] };
+  }
   const used = result.usedStringIndexes || [];
   const selected = stringCount;
   const names = formatStringNames(used);
-  ui.songHint.textContent = used.length === selected
-    ? 'Este arranjo percorre as ' + selected + ' cordas escolhidas: ' + names + '.'
-    : 'Esta melodia alcança ' + used.length + ' das ' + selected + ' cordas escolhidas: ' + (names || 'nenhuma corda disponível') + '. O registro e as notas da música limitam o restante.';
+  ui.songHint.textContent = unavailable
+    ? 'Esta melodia não cabe em ' + selected + ' corda sem mudar as notas. Escolha mais cordas para manter a versão correta.'
+    : used.length === selected
+      ? 'Este arranjo percorre as ' + selected + ' cordas escolhidas: ' + names + '.'
+      : 'Esta melodia alcança ' + used.length + ' das ' + selected + ' cordas escolhidas: ' + (names || 'nenhuma corda disponível') + '. O registro e as notas da música limitam o restante.';
   if (ui.songSource) {
     ui.songSource.replaceChildren();
     const version = document.createElement('span');
@@ -167,10 +176,14 @@ function renderBoard() {
 
   let suggestions = new Map();
   if (view === 'songs') {
-    const mapping = mapMelodyToPositions(selectedSong.notes.map(note => note.midi), stringCount);
-    mapping.positions.forEach(position => {
-      if (position) suggestions.set(position.stringIndex + ':' + position.fret, position.noteName.replace(/-?\d+$/, ''));
-    });
+    try {
+      const mapping = mapMelodyToPositions(selectedSong.notes.map(note => note.midi), stringCount);
+      mapping.positions.forEach(position => {
+        if (position) suggestions.set(position.stringIndex + ':' + position.fret, position.noteName.replace(/-?\d+$/, ''));
+      });
+    } catch {
+      // Keep the fretboard usable; updateSongHint explains the physical limit.
+    }
   }
   const chordPositions = new Map();
   if (view === 'chords') {
@@ -259,7 +272,15 @@ async function playSong() {
     ui.play.disabled = false;
     return;
   }
-  const mapping = mapMelodyToPositions(selectedSong.notes.map(note => note.midi), stringCount);
+  let mapping;
+  try {
+    mapping = mapMelodyToPositions(selectedSong.notes.map(note => note.midi), stringCount);
+  } catch {
+    ui.play.disabled = false;
+    status('Esta melodia não cabe em ' + stringCount + ' corda sem alterar as notas. Selecione mais cordas.', true);
+    updateSongHint();
+    return;
+  }
   updateSongHint(mapping);
   const song = selectedSong;
   const bpm = Number(ui.speed.value);
