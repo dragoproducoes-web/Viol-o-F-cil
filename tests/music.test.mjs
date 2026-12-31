@@ -64,17 +64,28 @@ test('Mary, Frère Jacques, Ode à Alegria, London Bridge e Jingle Bells usam se
   64,64,64,64,64,64,64,67,60,62,64,
   65,65,65,65,65,64,64,64,64,67,67,65,62,60]);
 });
-test('todas as melodias cabem em 1 a 6 cordas dentro da seleção',()=>{
+test('melodias mapeiam de 1 a 6 cordas quando o alcance físico permite',()=>{
  for(const s of SONGS)for(const count of [1,2,3,4,5,6]){
+  const source=pitches(s).filter(Number.isInteger);
+  const pitchRange=Math.max(...source)-Math.min(...source);
+  const fretRange=STRING_OPEN_MIDI[5]+19-STRING_OPEN_MIDI[6-count];
+  if(pitchRange>fretRange){
+   assert.throws(()=>mapMelodyToPositions(pitches(s),count),/extensão disponível/,s.title+' '+count);
+   continue;
+  }
   const result=mapMelodyToPositions(pitches(s),count);
   assert.equal(result.positions.length,s.notes.length,s.title);
   assert.ok(result.positions.every(p=>p===null||(p.stringIndex>=6-count&&p.stringIndex<=5&&p.fret>=0&&p.fret<=19)),s.title+' '+count);
   assert.ok(result.usedStringIndexes.every(i=>i>=6-count&&i<=5),s.title);
   assert.ok(result.availableStringIndexes.every(i=>i>=6-count&&i<=5),s.title);
-  const source=pitches(s);
-  for(let i=1;i<source.length;i++)if(source[i]!==null&&source[i-1]!==null)
-   assert.equal(result.positions[i].midi-result.positions[i-1].midi,source[i]-source[i-1]);
+  const original=pitches(s);
+  for(let i=1;i<original.length;i++)if(original[i]!==null&&original[i-1]!==null)
+   assert.equal(result.positions[i].midi-result.positions[i-1].midi,original[i]-original[i-1]);
  }
+});
+test('Terezinha não é deformada para caber em uma corda só',()=>{
+ assert.throws(()=>mapMelodyToPositions(pitches(getSong('teresinha')),1),/extensão disponível/);
+ assert.doesNotThrow(()=>mapMelodyToPositions(pitches(getSong('teresinha')),2));
 });
 test('arpejo distribui melodia ampla pelas seis cordas alcançáveis',()=>{
  const result=mapMelodyToPositions([52,57,62,67,72,77],6);
