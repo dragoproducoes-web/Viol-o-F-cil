@@ -22,8 +22,8 @@ O catálogo atual foi reduzido para 12 versões cujas alturas foram comparadas c
 ## Limites e honestidade musical
 
 - Algumas referências publicam nomes de notas, sem duração rítmica completa. Nesses casos, o aplicativo usa pulsação didática uniforme. Isso é um exercício de reconhecimento de alturas, não uma edição integral da partitura.
-- A seleção de cordas nunca pode mudar a altura relativa das notas. A função de mapeamento apenas escolhe uma posição física para cada nota e, quando necessário, transpõe a frase inteira por uma quantidade uniforme de semitons.
-- Se a extensão total de uma melodia superar as 19 casas de uma única corda, a versão não será deformada. O app avisa que é necessário selecionar mais cordas.
+- Cada altura do catálogo é um valor MIDI fixo. A posição física é calculada sem transposição: MIDI da nota = MIDI da corda solta + número da casa. Nenhuma nota é deslocada de semitom ou oitava para fazer a música caber.
+- A área de prática infantil mostra somente as casas 0 a 11. O seletor escolhe uma combinação de cordas que alcance todas as notas dentro desse limite; se não houver combinação com a quantidade selecionada, o app pede mais cordas em vez de alterar a melodia.
 - Peixe Vivo, Samba Lelê, Escravos de Jó, A Canoa Virou, O Cravo e a Rosa, Alecrim Dourado, Yankee Doodle e outras entradas antigas ficaram fora do catálogo até haver uma fonte de notas/partitura que permita revisão independente.
 
 ## Testes de regressão
