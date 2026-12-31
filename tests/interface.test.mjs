@@ -83,7 +83,8 @@ test('o braço habilita exatamente as cordas selecionadas pelo mapeador da músi
 test('o app exige orientação horizontal em celulares e tenta travar a rotação',()=>{
  assert.match(html,/id="orientation-gate"/);
  assert.match(html,/rel="manifest" href="manifest.webmanifest"/);
- assert.match(app,/screen\.orientation\?\.lock\('landscape'\)/);
+ assert.ok(app.includes('if (screen.orientation?.lock)'));
+ assert.ok(app.includes("await screen.orientation.lock('landscape')"));
  assert.match(app,/orientation: portrait/);
  assert.match(css,/\.orientation-gate:not\(\[hidden\]\)/);
 });
