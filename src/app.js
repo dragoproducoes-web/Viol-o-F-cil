@@ -4,9 +4,9 @@ import { GuitarAudio } from './audio-engine.js';
 const MAX_FRETS=19;
 const STRINGS=[['1ª corda','Mi agudo','E4'],['2ª corda','Si','B3'],['3ª corda','Sol','G3'],['4ª corda','Ré','D3'],['5ª corda','Lá','A2'],['6ª corda','Mi grave','E2']];
 const $=id=>document.getElementById(id);
-const ui={tabs:$('main-tabs'),songList:$('song-list'),board:$('fretboard'),play:$('play-song'),stop:$('stop-song'),speed:$('speed'),status:$('sound-status'),current:$('current-note'),position:$('current-position'),orb:$('note-orb'),audio:$('ios-audio'),modes:$('string-modes'),chordList:$('chord-list'),chordInfo:$('chord-info'),chordName:$('chord-name'),chordDiagram:$('chord-diagram'),chordAudio:$('play-chord'),freeHint:$('free-hint')};
+const ui={tabs:$('main-tabs'),songList:$('song-list'),board:$('fretboard'),play:$('play-song'),stop:$('stop-song'),speed:$('speed'),status:$('sound-status'),current:$('current-note'),position:$('current-position'),orb:$('note-orb'),audio:$('ios-audio'),modes:$('string-modes'),chordList:$('chord-list'),chordQuality:$('chord-quality'),chordInfo:$('chord-info'),chordName:$('chord-name'),chordDiagram:$('chord-diagram'),chordAudio:$('play-chord'),freeHint:$('free-hint')};
 const audio=new GuitarAudio({audioElement:ui.audio});
-let view='songs',selectedSong=SONGS[0],stringCount=1,selectedChord=CHORDS[0],timer=null,token=0;
+let view='songs',selectedSong=SONGS[0],stringCount=1,selectedChord=CHORDS[0],chordQuality='major',timer=null,token=0;
 function status(message,error=false){ui.status.textContent=message;ui.status.classList.toggle('error',error);}
 function stop(){token++;if(timer!==null)clearTimeout(timer);timer=null;audio.stopAll();ui.stop.disabled=true;ui.play.disabled=false;ui.play.textContent='▶ Ouvir e ver';clearHighlight();}
 function clearHighlight(){ui.board.querySelectorAll('.playing-note').forEach(n=>n.classList.remove('playing-note'));}
@@ -25,37 +25,69 @@ async function playSong(){stop();const t=token;ui.play.disabled=true;if(!await u
 ui.play.addEventListener('click',playSong);ui.stop.addEventListener('click',()=>{stop();status('Música parada.');});
 ui.modes.addEventListener('click',e=>{const b=e.target.closest('[data-strings]');if(!b)return;stringCount=Number(b.dataset.strings);ui.modes.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(Number(x.dataset.strings)===stringCount)));stop();renderBoard();});
 ui.speed.addEventListener('change',()=>{if(timer!==null){stop();status('Velocidade alterada. Comece novamente.');}});
-function renderChordList(){ui.chordList.replaceChildren();CHORDS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='chord-choice';b.setAttribute('aria-pressed',String(c.id===selectedChord.id));b.textContent=c.label;b.addEventListener('click',()=>{stop();selectedChord=c;renderChordList();renderChordInfo();renderBoard();});ui.chordList.append(b);});}
+function renderChordList(){
+ ui.chordList.replaceChildren();
+ CHORDS.filter(chord=>chord.quality===chordQuality).forEach(chord=>{
+  const b=document.createElement('button');
+  b.type='button';b.className='chord-choice';
+  b.setAttribute('aria-pressed',String(chord.id===selectedChord.id));
+  b.setAttribute('aria-label',chord.name);
+  b.textContent=chord.label;
+  b.addEventListener('click',()=>{
+   stop();selectedChord=chord;renderChordList();renderChordInfo();renderBoard();
+  });
+  ui.chordList.append(b);
+ });
+}
+ui.chordQuality.addEventListener('click',e=>{
+ const button=e.target.closest('[data-chord-quality]');
+ if(!button)return;
+ chordQuality=button.dataset.chordQuality;
+ ui.chordQuality.querySelectorAll('button').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.chordQuality===chordQuality)));
+ if(selectedChord.quality!==chordQuality)selectedChord=CHORDS.find(chord=>chord.quality===chordQuality);
+ renderChordList();renderChordInfo();renderBoard();
+});
 function renderChordInfo(){
  ui.chordName.textContent=selectedChord.name;
- const sounding=selectedChord.frets.map((f,i)=>f>=0?STRINGS[i][0]:null).filter(Boolean).join(', ');
- ui.chordInfo.textContent=selectedChord.description+' Dificuldade: '+selectedChord.difficulty+'. Cordas usadas: '+sounding+'.';
+ ui.chordInfo.textContent='Notas: '+selectedChord.noteNames.join(' · ')+'. '+selectedChord.description+' Dificuldade: '+selectedChord.difficulty+'.';
  ui.chordDiagram.replaceChildren();
  const head=document.createElement('div');head.className='chord-grid-head';
- selectedChord.frets.forEach(f=>{const cell=document.createElement('span');cell.textContent=f<0?'×':f===0?'○':'';head.append(cell);});
+ for(let i=5;i>=0;i--){
+  const fret=selectedChord.frets[i],cell=document.createElement('span');
+  cell.textContent=fret<0?'×':fret===0?'○':'';
+  head.append(cell);
+ }
  ui.chordDiagram.append(head);
- const positiveFrets=selectedChord.frets.filter(f=>f>0);
+ const positiveFrets=selectedChord.frets.filter(fret=>fret>0);
  const first=positiveFrets.length?Math.min(...positiveFrets):1;
  const grid=document.createElement('div');grid.className='chord-grid';
- for(let fret=first;fret<first+5;fret++) selectedChord.frets.forEach((f,i)=>{
-  const cell=document.createElement('div');cell.className='chord-grid-cell';
-  if(f===fret){const dot=document.createElement('b');dot.textContent=selectedChord.fingers[i]||'•';cell.append(dot);}
-  grid.append(cell);
- });
+ for(let fret=first;fret<first+5;fret++){
+  for(let i=5;i>=0;i--){
+   const cell=document.createElement('div');cell.className='chord-grid-cell';
+   if(selectedChord.frets[i]===fret){
+    const dot=document.createElement('b');dot.textContent=selectedChord.fingers[i]||'•';cell.append(dot);
+   }
+   grid.append(cell);
+  }
+ }
  if(selectedChord.barre){
   const bar=document.createElement('div');bar.className='barre-marker';
-  bar.style.gridColumn=(selectedChord.barre.fromString+1)+' / '+(selectedChord.barre.toString+2);
+  bar.style.gridColumn=(6-selectedChord.barre.toString)+' / '+(7-selectedChord.barre.fromString);
   bar.style.gridRow=String(selectedChord.barre.fret-first+1);
   bar.setAttribute('aria-label','Pestana na casa '+selectedChord.barre.fret);
   grid.append(bar);
  }
  ui.chordDiagram.append(grid);
  const foot=document.createElement('div');foot.className='chord-grid-foot';
- selectedChord.frets.forEach((f,i)=>{const cell=document.createElement('small');cell.textContent=STRINGS[i][2];foot.append(cell);});
+ for(let i=5;i>=0;i--){
+  const cell=document.createElement('small');cell.textContent=STRINGS[i][2];foot.append(cell);
+ }
  ui.chordDiagram.append(foot);
- const range=document.createElement('p');range.className='finger-guide';range.textContent='A primeira linha mostra corda abafada (×) ou solta (○). Casas exibidas: '+first+'–'+(first+4)+'.';ui.chordDiagram.append(range);
+ const range=document.createElement('p');range.className='finger-guide';
+ range.textContent='Da esquerda para a direita: Mi grave, Lá, Ré, Sol, Si e Mi agudo. Casas exibidas: '+first+'–'+(first+4)+'.';
+ ui.chordDiagram.append(range);
  const fingers=document.createElement('p');fingers.className='finger-guide';
- fingers.textContent='Dedos (1 indicador · 2 médio · 3 anelar · 4 mínimo): '+selectedChord.fingers.map((n,i)=>n?STRINGS[i][0]+' dedo '+n:null).filter(Boolean).join(' · ')+(selectedChord.barre?' · Pestana na casa '+selectedChord.barre.fret:' · Sem pestana');
+ fingers.textContent='Dedos (1 indicador · 2 médio · 3 anelar · 4 mínimo): '+selectedChord.fingers.map((number,i)=>number?STRINGS[i][0]+' dedo '+number:null).filter(Boolean).join(' · ')+(selectedChord.barre?' · Pestana do indicador na casa '+selectedChord.barre.fret:' · Sem pestana');
  ui.chordDiagram.append(fingers);
 }
 ui.chordAudio.addEventListener('click',async()=>{stop();if(!await unlock())return;selectedChord.notes.forEach(n=>{if(n!==null)audio.playNote(n,.95,.48);});status('Acorde tocando: '+selectedChord.name);});
