@@ -46,3 +46,19 @@ test('o catálogo mostra a fonte musical da versão selecionada',()=>{
 test('HTML mantém a saída inline de áudio necessária ao iOS',()=>{
  assert.match(html,/<audio[^>]+id="ios-audio"[^>]+playsinline/i);
 });
+
+test('music player and numbered house sequence sit beside the interactive fretboard',()=>{
+ const arm=html.indexOf('<section class="fretboard-section');
+ assert.ok(arm>=0);
+ assert.ok(html.indexOf('id="play-song"')>arm);
+ assert.ok(html.indexOf('id="stop-song"')>arm);
+ assert.ok(html.indexOf('id="note-sequence"')>arm);
+ assert.match(app,/renderSongSequence/);
+ assert.match(app,/position\.fret/);
+ assert.match(app,/highlightSequenceStep/);
+});
+test('audio attack is deterministic for repeated notes',()=>{
+ const audio=readFileSync(new URL('../src/audio-engine.js',import.meta.url),'utf8');
+ assert.match(audio,/noiseBuffers/);
+ assert.doesNotMatch(audio,/Math\.random\(\)/);
+});
