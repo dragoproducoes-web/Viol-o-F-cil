@@ -68,6 +68,7 @@
           <button class="mode-button" data-strings="6" aria-pressed="false">6</button>
         </div>
         <p id="music-hint" class="string-hint">Uma corda selecionada.</p>
+        <p id="song-source" class="song-source" aria-live="polite"></p>
         <div class="current-note">
           <span class="note-orb" id="note-orb">♪</span>
           <div><span class="note-label">NOTA ATUAL</span><strong id="current-note">Vamos começar!</strong><small id="current-position">Escolha uma música.</small></div>
@@ -95,14 +96,21 @@
 
   <section id="chords-view" class="view-panel" hidden>
     <div class="panel-card chords-panel">
-      <p class="eyebrow">24 ACORDES ESSENCIAIS</p><h2>Vamos montar um acorde?</h2>
-      <p class="chord-intro">Escolha maior ou menor. As seis linhas representam as cordas, da mais grave em cima à mais aguda embaixo.</p>
-      <div id="chord-quality" class="chord-quality" aria-label="Tipo de acorde">
-        <button type="button" data-chord-quality="major" aria-pressed="true">Acordes maiores</button>
-        <button type="button" data-chord-quality="minor" aria-pressed="false">Acordes menores</button>
+      <p class="eyebrow">24 ACORDES ESSENCIAIS</p><h2>Maiores e menores</h2>
+      <p class="chord-intro">Os dois grupos ficam à vista. Escolha qualquer acorde para ver as posições, a digitação e ouvir o som. Mi grave em cima; Mi agudo embaixo.</p>
+      <div class="chord-families">
+        <section class="chord-family" aria-labelledby="major-chords-title">
+          <h3 id="major-chords-title">Acordes maiores</h3>
+          <p>12 formas maiores</p>
+          <div id="major-chord-list" class="chord-list" aria-label="Acordes maiores"></div>
+        </section>
+        <section class="chord-family" aria-labelledby="minor-chords-title">
+          <h3 id="minor-chords-title">Acordes menores</h3>
+          <p>12 formas menores</p>
+          <div id="minor-chord-list" class="chord-list" aria-label="Acordes menores"></div>
+        </section>
       </div>
       <div class="chord-layout">
-        <div id="chord-list" class="chord-list" aria-label="Dicionário de acordes"></div>
         <div class="chord-detail">
           <h3 id="chord-name">C maior</h3><p id="chord-info"></p>
           <div id="chord-diagram" class="chord-diagram"></div>
