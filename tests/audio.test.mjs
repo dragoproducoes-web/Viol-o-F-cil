@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GuitarAudio } from '../src/audio-engine.js';
+import { GuitarAudio, midiToFrequency } from '../src/audio-engine.js';
 
 class FakeParam {
   constructor(value=0) { this.value=value; }
@@ -115,5 +115,28 @@ test('the same MIDI note reuses an identical deterministic pluck transient',asyn
   assert.strictEqual(buffers[0],buffers[1],'same MIDI pitch must reuse the exact same attack sample');
   assert.notStrictEqual(buffers[0],buffers[2],'different pitches may have distinct attack samples');
   assert.equal(audio.noiseBuffers.size,2,'one cached transient per pitch and sample rate');
+  audio.stopAll();
+});
+
+test('MIDI 71 é sempre Si4 e produz a frequência temperada exata',()=>{
+  assert.equal(midiToFrequency(71),440*Math.pow(2,(71-69)/12));
+  assert.ok(Math.abs(midiToFrequency(71)-493.8833012561241)<1e-10);
+  assert.throws(()=>midiToFrequency(128),/MIDI inválida/);
+});
+test('tocar Si4, Mi4 e Si4 novamente mantém a frequência fundamental idêntica',async()=>{
+  FakeAudioContext.instances=[];
+  const audio=new GuitarAudio({AudioContextClass:FakeAudioContext,isIOS:false});
+  await audio.unlock();
+  audio.playNote(71,.4,.65);
+  audio.playNote(64,.4,.65);
+  audio.playNote(71,.4,.65);
+  const fundamentals=FakeAudioContext.instances[0].nodes
+    .filter(node=>node.kind==='oscillator'&&node.started)
+    .filter((node,index)=>index%2===0)
+    .map(node=>node.frequency.value);
+  assert.equal(fundamentals.length,3);
+  assert.equal(fundamentals[0],493.8833012561241);
+  assert.equal(fundamentals[1],329.6275569128699);
+  assert.equal(fundamentals[2],493.8833012561241);
   audio.stopAll();
 });
