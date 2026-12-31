@@ -62,6 +62,7 @@ function renderChordInfo(){
  const first=positiveFrets.length?Math.min(...positiveFrets):1;
  const grid=document.createElement('div');grid.className='chord-grid';
  for(let fret=first;fret<first+5;fret++){
+  const number=document.createElement('span');number.className='fret-number';number.textContent=String(fret);grid.append(number);
   for(let i=5;i>=0;i--){
    const cell=document.createElement('div');cell.className='chord-grid-cell';
    if(selectedChord.frets[i]===fret){
@@ -72,7 +73,7 @@ function renderChordInfo(){
  }
  if(selectedChord.barre){
   const bar=document.createElement('div');bar.className='barre-marker';
-  bar.style.gridColumn=(6-selectedChord.barre.toString)+' / '+(7-selectedChord.barre.fromString);
+  bar.style.gridColumn=(7-selectedChord.barre.toString)+' / '+(8-selectedChord.barre.fromString);
   bar.style.gridRow=String(selectedChord.barre.fret-first+1);
   bar.setAttribute('aria-label','Pestana na casa '+selectedChord.barre.fret);
   grid.append(bar);
