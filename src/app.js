@@ -33,7 +33,9 @@ const ui = {
   chordName: $('chord-name'),
   chordDiagram: $('chord-diagram'),
   chordAudio: $('play-chord'),
-  freeHint: $('free-hint')
+  freeHint: $('free-hint'),
+  freeCurrent: $('free-current-note'),
+  freePosition: $('free-current-position')
 };
 const audio = new GuitarAudio({ audioElement: ui.audio });
 let view = 'songs';
@@ -226,9 +228,13 @@ async function playManual(midi, stringIndex, fret) {
     audio.playNote(midi, .75, .76);
     clearHighlight();
     ui.board.querySelector('[data-string="' + stringIndex + '"][data-fret="' + fret + '"]')?.classList.add('playing-note');
-    ui.current.textContent = noteName(midi);
-    ui.position.textContent = STRINGS[stringIndex][0] + ' · ' + STRINGS[stringIndex][1] +
+    const note = noteName(midi);
+    const place = STRINGS[stringIndex][0] + ' · ' + STRINGS[stringIndex][1] +
       ' · ' + (fret === 0 ? 'corda solta' : 'casa ' + fret);
+    ui.current.textContent = note;
+    ui.position.textContent = place;
+    if (ui.freeCurrent) ui.freeCurrent.textContent = note;
+    if (ui.freePosition) ui.freePosition.textContent = place;
     ui.orb.textContent = '♪';
   } catch (error) {
     status(error.message, true);
