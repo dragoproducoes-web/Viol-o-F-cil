@@ -14,7 +14,7 @@ test('seis linhas seguem Mi grave em cima e Mi agudo embaixo',()=>{
  assert.match(music,/STRING_OPEN_MIDI\s*=\s*Object\.freeze\(\[40,\s*45,\s*50,\s*55,\s*59,\s*64\]\)/);
 });
 test('casas altas ficam à esquerda e a corda solta à direita',()=>{
- assert.match(app,/for\s*\(let f=MAX_FRETS;f>=0;f--\)/);
+ assert.match(app,/for\s*\(let fret\s*=\s*MAX_FRETS;\s*fret\s*>=\s*0;\s*fret--\)/);
  assert.match(html,/casa 0.*direita|corda solta.*direita/i);
 });
 test('Música e Violão Livre têm seletores independentes de 1 a 6 cordas',()=>{
@@ -26,7 +26,7 @@ test('Violão Livre prioriza braço, seletor de cordas e nota atual',()=>{
  assert.match(html,/free-string-modes/);assert.match(html,/free-hint/);assert.match(app,/freeStringCount/);
 });
 test('diagramas de acordes são horizontais na ordem grave→aguda',()=>{
- assert.match(app,/chord-string-row/);assert.match(app,/for\s*\(let i=0;i<6;i\+\+\)/);
+ assert.match(app,/chord-string-row/);assert.match(app,/for\s*\(let index\s*=\s*0;\s*index\s*<\s*6;\s*index\+\+\)/);
 });
 test('HTML mantém a saída inline de áudio necessária ao iOS',()=>{
  assert.match(html,/<audio[^>]+id="ios-audio"[^>]+playsinline/i);
