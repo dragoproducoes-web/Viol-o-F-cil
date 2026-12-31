@@ -64,11 +64,11 @@ test('audio attack is deterministic for repeated notes',()=>{
 });
 
 test('o braço completo mostra casas 0 a 19, mas músicas infantis só usam até a 11ª',()=>{
- assert.match(app,/const MAX_FRETS\\s*=\\s*19/);
- assert.match(app,/const MAX_SONG_FRET\\s*=\\s*11/);
- assert.match(music,/maxFret\\s*=\\s*11/);
- assert.match(css,/repeat\\(20,/);
- assert.doesNotMatch(css,/repeat\\(12,/);
+ assert.match(app,/const MAX_FRETS\s*=\s*19/);
+ assert.match(app,/const MAX_SONG_FRET\s*=\s*11/);
+ assert.match(music,/maxFret\s*=\s*11/);
+ assert.match(css,/repeat\(20,/);
+ assert.doesNotMatch(css,/repeat\(12,/);
 });;
 test('o mapeador não transpõe notas e vincula cada casa ao MIDI real da corda',()=>{
  assert.match(music,/transposeSemitones:\s*0/);
