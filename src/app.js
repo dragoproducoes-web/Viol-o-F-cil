@@ -234,7 +234,7 @@ function renderBoard() {
       songMapping = mapMelodyToPositions(selectedSong.notes.map(note => note.midi), stringCount);
       songMapping.positions.forEach(position => {
         if (position) suggestions.set(position.stringIndex + ':' + position.fret,
-          position.noteName.replace(/-?\\d+$/, ''));
+          position.noteName.replace(/-?\d+$/, ''));
       });
     } catch {
       // The hint asks the child to enable more strings; pitches are never shifted to force a fit.
