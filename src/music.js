@@ -51,7 +51,7 @@ export const SONGS = Object.freeze([
     'Sequência de notas lida dos três sistemas da partitura; versão didática em Dó maior.'),
 
   song('teresinha','Terezinha de Jesus','Brasil','Praticando','Cifra melódica com as notas graves e agudas diferenciadas.',
-    [55,59,64,64,55,59,64,59,59,72,59,57,68,57,
+    [55,59,64,64,55,59,64,59,59,72,59,57,56,57,
      57,59,74,72,59,57,72,59,59,72,59,57,55,54,52],
     'Joanir Produções — cifra melódica; maiúsculas graves e minúsculas agudas.',
     'https://www.joanir.com/2019/11/teresinha-de-jesus-musica-infantil.html',
