@@ -38,7 +38,7 @@ export const CHORDS = Object.freeze(ROOTS.flatMap((root, rootIndex) =>
     const id = root + '-' + quality;
     const voicing = VOICINGS[id];
     const sounding = voicing.notes.filter(Number.isInteger);
-    const noteNames = sounding.map(noteName);
+    const noteNames = [...sounding].reverse().map(noteName);
     const rootPitch = ROOT_MIDI[rootIndex] % 12;
     const intervals = sounding.map(note => (note % 12 - rootPitch + 12) % 12);
     if (!intervals.includes(0) || !intervals.includes(quality === 'major' ? 4 : 3) || !intervals.includes(7)) {
