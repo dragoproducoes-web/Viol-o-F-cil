@@ -5,7 +5,7 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const app=readFileSync(new URL('../src/app.js',import.meta.url),'utf8');
 const music=readFileSync(new URL('../src/music.js',import.meta.url),'utf8');
 test('imagem raster horizontal da biblioteca substitui o SVG improvisado',()=>{
- assert.match(html,/assets\/conheca-seu-violao\.(jpg|png)/i);
+ assert.match(html,/assets\/conheca-seu-violao\.(jpg|png|webp)/i);
  assert.doesNotMatch(html,/violao-acustico\.svg/i);
  assert.doesNotMatch(html,/data-parts=/i);
 });
