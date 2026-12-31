@@ -1,3 +1,8 @@
+export function midiToFrequency(midi) {
+  if (!Number.isInteger(midi) || midi < 0 || midi > 127) throw new TypeError('Nota MIDI inválida.');
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
 function detectIOS() {
   if (typeof navigator === 'undefined') return false;
   const userAgent = navigator.userAgent || '';
@@ -82,12 +87,12 @@ export class GuitarAudio {
     if (!this.context || this.context.state !== 'running' || !this.master) {
       throw new Error('O som ainda não está ativo. Toque em uma nota para ativá-lo.');
     }
-    if (!Number.isInteger(midi) || midi < 0) throw new TypeError('Nota MIDI inválida.');
+    if (!Number.isInteger(midi) || midi < 0 || midi > 127) throw new TypeError('Nota MIDI inválida.');
     const duration = Math.max(0.12, Math.min(2.5, Number(durationSeconds) || 0.65));
     const level = Math.max(0.08, Math.min(1, Number(velocity) || 0.7));
     const context = this.context;
     const startAt = context.currentTime;
-    const frequency = 440 * Math.pow(2, (midi - 69) / 12);
+    const frequency = midiToFrequency(midi);
     const filter = context.createBiquadFilter();
     const voiceGain = context.createGain();
     filter.type = 'lowpass';
