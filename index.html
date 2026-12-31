@@ -1,12 +1,133 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f4e9"><meta name="description" content="Aprenda músicas, explore o violão livre e descubra acordes."><title>Violão Fácil — Oficina do Som</title><link rel="stylesheet" href="styles.css"></head>
-<body><header class="site-header"><a class="brand" href="#top" aria-label="Violão Fácil início"><span class="brand-mark">♪</span><span>violão <strong>fácil</strong></span></a><span class="age-label">OFICINA DO SOM · 7–12 ANOS</span></header>
-<main id="top"><section class="welcome"><div class="welcome-copy"><p class="eyebrow">SEU PRIMEIRO SOM COMEÇA AQUI</p><h1>Descubra o som<br><span>do seu violão!</span></h1><p>Escolha uma música, explore cada corda ou aprenda um acorde. O instrumento é seu.</p><div class="welcome-badges"><span>🎵 Músicas</span><span>🎸 Toque livre</span><span>🎼 Acordes</span></div></div><div class="welcome-doodle" aria-hidden="true">🎸</div></section>
-<nav id="main-tabs" class="main-tabs" aria-label="Escolha uma atividade"><button data-view="songs" aria-pressed="true">🎵 Músicas</button><button data-view="free" aria-pressed="false">🎸 Violão Livre</button><button data-view="chords" aria-pressed="false">🎼 Acordes</button></nav>
-<section class="instrument-section" aria-labelledby="guitar-title"><div class="section-heading"><div><p class="eyebrow">CONHEÇA SEU INSTRUMENTO</p><h2 id="guitar-title">Este é um violão acústico</h2></div><p>As cordas vibram e o corpo de madeira ajuda a projetar o som.</p></div><div class="guitar-card"><img id="guitar-map" data-parts="soundhole rosette bridge headstock neck tuning-pegs" class="guitar-illustration" src="assets/violao-acustico.svg" alt="Violão acústico clássico de madeira, com seis cordas, boca circular e roseta (rosette), ponte, braço com trastes e seis tarraxas."/><div class="guitar-caption"><span>● Corpo e boca projetam o som.</span><span>● Seis cordas passam pelo braço e pela ponte.</span><span>● Seis tarraxas permitem afinar o instrumento.</span></div></div></section>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6f4e9">
+  <meta name="description" content="Aprenda músicas, explore o violão livre e descubra acordes.">
+  <title>Violão Fácil — Oficina do Som</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-view="songs">
+<header class="site-header">
+  <a class="brand" href="#top" aria-label="Violão Fácil início"><span class="brand-mark">♪</span><span>violão <strong>fácil</strong></span></a>
+  <span class="age-label">OFICINA DO SOM · 7–12 ANOS</span>
+</header>
+<main id="top">
+  <section class="welcome">
+    <div class="welcome-copy">
+      <p class="eyebrow">SEU PRIMEIRO SOM COMEÇA AQUI</p>
+      <h1>Descubra o som<br><span>do seu violão!</span></h1>
+      <p>Escolha uma música, explore cada corda ou aprenda um acorde. O instrumento é seu.</p>
+      <div class="welcome-badges"><span>🎵 Músicas</span><span>🎸 Toque livre</span><span>🎼 Acordes</span></div>
+    </div>
+    <div class="welcome-doodle" aria-hidden="true">🎸</div>
+  </section>
 
-<section id="songs-view" class="view-panel"><div class="learning-layout"><div class="song-panel panel-card"><div class="section-heading compact"><div><p class="eyebrow">ESCOLHA UMA CANÇÃO</p><h2>O que vamos tocar?</h2></div></div><div id="song-list" class="song-list"></div><div class="player-controls"><label class="speed-control" for="speed">Velocidade <select id="speed"><option value="76">Devagar</option><option value="96" selected>Tranquila</option><option value="116">Um pouquinho mais rápido</option></select></label><div class="button-row"><button id="play-song" class="button button-primary">▶ Ouvir e ver</button><button id="stop-song" class="button button-secondary" disabled>■ Parar</button></div><p id="sound-status" class="sound-status" role="status" aria-live="polite">Toque em uma nota para ativar o som.</p></div></div><div class="practice-panel panel-card"><p class="eyebrow">COMECE DEVAGAR</p><h2>Quantas cordas?</h2><p class="instruction">As músicas podem usar de uma a três cordas agudas. Depois experimente tocar sozinho.</p><div id="string-modes" class="string-modes"><button class="mode-button" data-strings="1" aria-pressed="true">1 corda</button><button class="mode-button" data-strings="2" aria-pressed="false">2 cordas</button><button class="mode-button" data-strings="3" aria-pressed="false">3 cordas</button></div><div class="current-note"><span class="note-orb" id="note-orb">♪</span><div><span class="note-label">NOTA ATUAL</span><strong id="current-note">Vamos começar!</strong><small id="current-position">Escolha uma música.</small></div></div></div></div></section>
-<section id="free-view" class="view-panel" hidden><div class="panel-card mode-intro"><p class="eyebrow">SEM PARTITURA, SEM LIMITES</p><h2>Seu violão, suas descobertas!</h2><p>Toque em qualquer uma das seis cordas e em qualquer casa, da corda solta até a casa 19.</p><p id="free-hint">Todas as seis cordas estão liberadas.</p></div></section>
-<section id="chords-view" class="view-panel" hidden><div class="panel-card chords-panel"><p class="eyebrow">24 ACORDES ESSENCIAIS</p><h2>Vamos montar um acorde?</h2><p class="chord-intro">Escolha maior ou menor. Depois toque em uma letra para ver onde colocar os dedos.</p><div id="chord-quality" class="chord-quality" aria-label="Tipo de acorde"><button type="button" data-chord-quality="major" aria-pressed="true">Acordes maiores</button><button type="button" data-chord-quality="minor" aria-pressed="false">Acordes menores</button></div><div class="chord-layout"><div id="chord-list" class="chord-list" aria-label="Dicionário de acordes"></div><div class="chord-detail"><h3 id="chord-name">C maior</h3><p id="chord-info"></p><div id="chord-diagram" class="chord-diagram"></div><button id="play-chord" class="button button-primary">♫ Ouvir acorde</button></div></div></div></section>
-<section class="fretboard-section panel-card"><div class="section-heading fret-heading"><div><p class="eyebrow">MAPA DAS CORDAS</p><h2>O braço do violão</h2></div><p>Casa 0 é a <strong>corda solta</strong>. Toque para ouvir.</p></div><div class="string-guide"><span>CORDAS</span><span>CASAS 0–19 · DESLIZE PARA O LADO</span></div><div class="fretboard-scroll" tabindex="0" aria-label="Deslize para percorrer as casas"><div id="fretboard" class="fretboard"></div></div><div class="fret-legend"><span>🟡 Nota da música ou posição do acorde</span><span>⚪ Corda solta</span><span>As seis cordas ficam disponíveis no Violão Livre.</span></div></section>
-<section class="how-to panel-card"><div class="how-icon">🌟</div><div><h2>Aprender é experimentar</h2><p>Ouça, observe, tente e repita. Não existe pressa: cada som novo é uma descoberta.</p></div></section></main><footer>Violão Fácil · Oficina do Som <span>Feito para aprender brincando com música.</span></footer><audio id="ios-audio" playsinline aria-hidden="true"></audio><script type="module" src="src/app.js"></script></body></html>
+  <nav id="main-tabs" class="main-tabs" aria-label="Escolha uma atividade">
+    <button data-view="songs" aria-pressed="true">🎵 Músicas</button>
+    <button data-view="free" aria-pressed="false">🎸 Violão Livre</button>
+    <button data-view="chords" aria-pressed="false">🎼 Acordes</button>
+  </nav>
+
+  <section class="instrument-section" aria-labelledby="guitar-title">
+    <div class="section-heading">
+      <div><p class="eyebrow">CONHEÇA SEU INSTRUMENTO</p><h2 id="guitar-title">Este é um violão acústico</h2></div>
+      <p>Olhando de frente: corpo e roseta à esquerda; braço e cabeça à direita.</p>
+    </div>
+    <div class="guitar-card">
+      <img id="guitar-map" class="guitar-illustration" src="assets/conheca-seu-violao.webp" alt="Imagem horizontal de um violão acústico: corpo, ponte e roseta à esquerda; braço, cabeça e tarraxas à direita.">
+      <div class="guitar-caption">
+        <span>● Mi grave fica em cima.</span><span>● Mi agudo fica embaixo.</span><span>● Casa solta fica à direita.</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="songs-view" class="view-panel">
+    <div class="learning-layout">
+      <div class="song-panel panel-card">
+        <div class="section-heading compact"><div><p class="eyebrow">ESCOLHA UMA CANÇÃO</p><h2>O que vamos tocar?</h2></div></div>
+        <div id="song-list" class="song-list"></div>
+        <div class="player-controls">
+          <label class="speed-control" for="speed">Velocidade
+            <select id="speed"><option value="76">Devagar</option><option value="96" selected>Tranquila</option><option value="116">Um pouquinho mais rápido</option></select>
+          </label>
+          <div class="button-row"><button id="play-song" class="button button-primary">▶ Ouvir e ver</button><button id="stop-song" class="button button-secondary" disabled>■ Parar</button></div>
+          <p id="sound-status" class="sound-status" role="status" aria-live="polite">Toque em uma nota para ativar o som.</p>
+        </div>
+      </div>
+      <div class="practice-panel panel-card">
+        <p class="eyebrow">ESCOLHA AS CORDAS</p><h2>Quantas cordas vamos usar?</h2>
+        <p class="instruction">A música se espalha pelas cordas selecionadas em pequenos arpejos. Algumas melodias alcançam menos cordas por causa das notas que usam.</p>
+        <div id="string-modes" class="string-modes" role="group" aria-label="Número de cordas para a música">
+          <button class="mode-button" data-strings="1" aria-pressed="true">1</button>
+          <button class="mode-button" data-strings="2" aria-pressed="false">2</button>
+          <button class="mode-button" data-strings="3" aria-pressed="false">3</button>
+          <button class="mode-button" data-strings="4" aria-pressed="false">4</button>
+          <button class="mode-button" data-strings="5" aria-pressed="false">5</button>
+          <button class="mode-button" data-strings="6" aria-pressed="false">6</button>
+        </div>
+        <p id="music-hint" class="string-hint">Uma corda selecionada.</p>
+        <div class="current-note">
+          <span class="note-orb" id="note-orb">♪</span>
+          <div><span class="note-label">NOTA ATUAL</span><strong id="current-note">Vamos começar!</strong><small id="current-position">Escolha uma música.</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="free-view" class="view-panel" hidden>
+    <div class="panel-card free-controls">
+      <div><p class="eyebrow">TOQUE DO SEU JEITO</p><h2>Violão Livre</h2><p>Escolha quantas cordas quer deixar ativas. Toque em qualquer casa do braço.</p></div>
+      <div id="free-string-modes" class="string-modes free-string-modes" role="group" aria-label="Número de cordas no Violão Livre">
+        <button class="mode-button" data-strings="1" aria-pressed="false">1 corda</button>
+        <button class="mode-button" data-strings="2" aria-pressed="false">2 cordas</button>
+        <button class="mode-button" data-strings="3" aria-pressed="false">3 cordas</button>
+        <button class="mode-button" data-strings="4" aria-pressed="false">4 cordas</button>
+        <button class="mode-button" data-strings="5" aria-pressed="false">5 cordas</button>
+        <button class="mode-button" data-strings="6" aria-pressed="true">6 cordas</button>
+      </div>
+      <p id="free-hint" class="string-hint">As seis cordas estão ativas.</p>
+      <div class="free-current"><span class="note-orb">♪</span><div><span class="note-label">NOTA ATUAL</span><strong id="free-current-note">Toque uma corda</strong><small id="free-current-position">A nota aparecerá aqui.</small></div></div>
+      <p class="sound-status">Toque uma posição no braço para ouvir a nota.</p>
+    </div>
+  </section>
+
+  <section id="chords-view" class="view-panel" hidden>
+    <div class="panel-card chords-panel">
+      <p class="eyebrow">24 ACORDES ESSENCIAIS</p><h2>Vamos montar um acorde?</h2>
+      <p class="chord-intro">Escolha maior ou menor. As seis linhas representam as cordas, da mais grave em cima à mais aguda embaixo.</p>
+      <div id="chord-quality" class="chord-quality" aria-label="Tipo de acorde">
+        <button type="button" data-chord-quality="major" aria-pressed="true">Acordes maiores</button>
+        <button type="button" data-chord-quality="minor" aria-pressed="false">Acordes menores</button>
+      </div>
+      <div class="chord-layout">
+        <div id="chord-list" class="chord-list" aria-label="Dicionário de acordes"></div>
+        <div class="chord-detail">
+          <h3 id="chord-name">C maior</h3><p id="chord-info"></p>
+          <div id="chord-diagram" class="chord-diagram"></div>
+          <button id="play-chord" class="button button-primary">♫ Ouvir acorde</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="fretboard-section panel-card">
+    <div class="section-heading fret-heading">
+      <div><p class="eyebrow">BRAÇO DO VIOLÃO</p><h2>Toque uma corda e uma casa</h2></div>
+      <p>Mi grave em cima; Mi agudo embaixo. Casas altas à esquerda; casa 0 (corda solta) à direita.</p>
+    </div>
+    <div class="string-guide"><span>MI GRAVE ↑</span><span>CASAS ALTAS ← · CASA 0 / CABEÇA →</span></div>
+    <div class="fretboard-scroll" tabindex="0" aria-label="Braço do violão: corda grave no alto, aguda embaixo, casas altas à esquerda e corda solta à direita">
+      <div id="fretboard" class="fretboard"></div>
+    </div>
+    <div class="fret-legend"><span>🟡 Nota da música ou dedo do acorde</span><span>⚪ Corda solta</span><span>As posições seguem a mesma direção da imagem do violão.</span></div>
+  </section>
+
+  <section class="how-to panel-card"><div class="how-icon">🌟</div><div><h2>Aprender é experimentar</h2><p>Ouça, observe, tente e repita. Não existe pressa: cada som novo é uma descoberta.</p></div></section>
+</main>
+<footer>Violão Fácil · Oficina do Som <span>Feito para aprender brincando com música.</span></footer>
+<audio id="ios-audio" playsinline aria-hidden="true"></audio>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

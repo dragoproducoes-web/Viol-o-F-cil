@@ -163,3 +163,76 @@ footer { max-width: 1240px; margin: auto; padding: 20px 28px 35px; display: flex
 }
 
 .chord-notation{font-weight:900;color:#315b47!important;letter-spacing:1px;text-align:center;background:#edf4eb;border-radius:10px;padding:9px;margin-top:8px}
+
+
+/* Orientação frontal única: Mi grave em cima, Mi agudo embaixo, pestana à direita. */
+.string-modes { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.mode-button { min-width: 0; min-height: 45px; font-size: 15px; }
+.string-hint { color: var(--muted); font-size: 12px; line-height: 1.45; margin: 10px 0 0; }
+.guitar-illustration { width: min(100%, 640px); max-height: 360px; object-fit: contain; }
+.guitar-caption { font-size: 12px; }
+.fretboard { grid-template-columns: 72px repeat(20, minmax(43px, 1fr)); }
+.fret-label { min-height: 31px; font-size: 10px; white-space: nowrap; }
+.fret-label[data-fret="0"] { color: #ffe19a; }
+.string-label { min-height: 61px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: 3px 2px; }
+.string-label > span { font-size: 10px; font-weight: 950; }
+.string-label small { font-size: 9px; }
+.string-label.inactive-string { opacity: .32; filter: grayscale(.75); }
+.fret-cell, .string-label { min-height: 61px; }
+.fret-cell::before { opacity: .96; }
+.fret-cell.open-cell::after { content: "0"; top: 4px; font-size: 9px; }
+.fret-cell .note-dot { min-width: 30px; height: 30px; font-size: 10px; }
+.fretboard-section { margin-top: 17px; }
+.fret-heading > p { max-width: 500px; }
+.string-guide { padding-left: 76px; }
+.fret-legend { font-size: 11px; }
+.free-controls { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 20px; }
+.free-controls h2 { margin: 2px 0 4px; font-size: 26px; }
+.free-controls p { margin: 0; color: var(--muted); font-size: 13px; }
+.free-current { display: flex; align-items: center; gap: 13px; padding: 12px 15px; border-radius: 14px; background: #fff8de; }
+.free-current .note-orb { width: 44px; height: 44px; flex-basis: 44px; }
+.free-current strong { display: block; font-size: 23px; line-height: 1.15; }
+.free-current small { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+body[data-view="free"] .welcome,
+body[data-view="free"] .instrument-section,
+body[data-view="free"] .how-to { display: none; }
+body[data-view="free"] main { padding-top: 7px; }
+body[data-view="free"] .main-tabs { margin-top: 8px; }
+body[data-view="free"] .fretboard-section { margin-top: 12px; }
+body[data-view="free"] .fret-heading > p { font-size: 12px; }
+body[data-view="free"] .fret-legend { display: none; }
+
+.chord-diagram { display: grid; gap: 6px; width: 100%; max-width: 700px; margin: 16px auto; }
+.chord-grid-axis, .chord-string-row {
+  display: grid;
+  grid-template-columns: minmax(112px, 1fr) minmax(0, 5fr) 44px;
+  align-items: center;
+  gap: 8px;
+}
+.chord-grid-axis { padding-bottom: 5px; border-bottom: 2px solid var(--line); color: var(--muted); font-size: 10px; font-weight: 950; text-align: center; }
+.chord-grid-axis > span:first-child { text-align: left; }
+.chord-row-label { color: var(--ink); font-size: 11px; font-weight: 850; white-space: nowrap; }
+.chord-row-frets { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); min-height: 43px; border: 1px solid #9a7758; background: #f7f0e3; }
+.chord-row-frets > span { display: grid; place-items: center; color: #8d7659; font-size: 10px; font-weight: 900; }
+.chord-fret-cell { position: relative; min-width: 0; min-height: 42px; display: grid; place-items: center; border-left: 1px solid #c7b69b; background: linear-gradient(180deg,#fffaf0,#f0e4d1); }
+.chord-fret-cell::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #a88965; transform: translateY(-50%); pointer-events: none; }
+.chord-fret-cell b { z-index: 1; display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; color: white; background: var(--green); border: 2px solid white; box-shadow: 0 1px 3px #291b0a55; font-size: 12px; }
+.chord-string-state { display: grid; place-items: center; width: 34px; height: 34px; justify-self: center; color: var(--green-dark); font-weight: 950; font-size: 17px; border-radius: 50%; background: #e3efe7; }
+.chord-string-state:empty { background: transparent; }
+.chord-grid-axis > span:last-child { color: var(--muted); }
+.finger-guide { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+
+@media (max-width: 760px) {
+  .string-modes { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .free-string-modes .mode-button { font-size: 13px; }
+  .guitar-illustration { width: min(100%, 640px); max-height: none; }
+  .fretboard { grid-template-columns: 57px repeat(20, minmax(40px,1fr)); min-width: 885px; }
+  .string-guide { padding-left: 59px; font-size: 8px; }
+  .string-label, .fret-cell { min-height: 56px; }
+  .chord-grid-axis, .chord-string-row { grid-template-columns: minmax(93px,1.1fr) minmax(0,4fr) 34px; gap: 5px; }
+  .chord-row-label { font-size: 9px; }
+  .chord-row-frets { min-height: 37px; }
+  .chord-fret-cell { min-height: 36px; }
+  .chord-fret-cell b { width: 24px; height: 24px; font-size: 10px; }
+  .chord-string-state { width: 28px; height: 28px; font-size: 14px; }
+}

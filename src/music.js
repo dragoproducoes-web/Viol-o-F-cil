@@ -1,4 +1,4 @@
-export const STRING_OPEN_MIDI = Object.freeze([64, 59, 55, 50, 45, 40]);
+export const STRING_OPEN_MIDI = Object.freeze([40, 45, 50, 55, 59, 64]);
 const NOTE_NAMES = Object.freeze(['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B']);
 export function noteName(midi) {
   if (!Number.isInteger(midi) || midi < 0) throw new TypeError('Nota MIDI inválida');
@@ -59,21 +59,107 @@ export const SONGS = Object.freeze([
  song('mulberry','Here We Go Round the Mulberry Bush','Mundo','Começando','Canção tradicional de roda.',
  [60,60,62,64,64,62,60,64,67,67,65,64,62,60,60,62,64,64,62,60],'Canção infantil tradicional inglesa.')
 ]);
-export function mapMelodyToPositions(notes,stringCount,maxFret=19) {
- if(!Number.isInteger(stringCount)||stringCount<1||stringCount>3) throw new RangeError('Use 1, 2 ou 3 cordas no modo Música');
- if(!Array.isArray(notes)||!notes.length||notes.some(n=>n!==null&&(!Number.isInteger(n)||n<0))) throw new TypeError('Melodia inválida');
- const sounding=notes.filter(n=>n!==null); if(!sounding.length) throw new TypeError('Melodia sem notas');
- if(!Number.isInteger(maxFret)||maxFret<1||maxFret>19) throw new RangeError('Casas válidas: 1 a 19');
- const opens=STRING_OPEN_MIDI.slice(0,stringCount),low=Math.min(...opens),high=opens[0]+maxFret;
- const sourceLow=Math.min(...sounding),sourceHigh=Math.max(...sounding),min=low-sourceLow,max=high-sourceHigh;
- if(max<min) throw new RangeError('Melodia fora da extensão disponível');
- const shift=Math.max(min,Math.min(max,Math.round(((low+high)-(sourceLow+sourceHigh))/2)));
- let previous=-1;
- const positions=notes.map(n=>{
-  if(n===null)return null; const midi=n+shift,choices=[];
-  opens.forEach((open,stringIndex)=>{const fret=midi-open;if(fret>=0&&fret<=maxFret)choices.push({stringIndex,fret,score:Math.abs(fret-5)+stringIndex*.08-(previous===stringIndex?1.15:0)});});
-  choices.sort((a,b)=>a.score-b.score);if(!choices.length)throw new RangeError('Nota sem posição');const c=choices[0];previous=c.stringIndex;
-  return {midi,stringIndex:c.stringIndex,fret:c.fret,noteName:noteName(midi)};
- });
- return {transposeSemitones:shift,positions};
+export function mapMelodyToPositions(notes, stringCount, maxFret = 19) {
+  if (!Number.isInteger(stringCount) || stringCount < 1 || stringCount > 6) {
+    throw new RangeError('Use de 1 a 6 cordas no modo Música');
+  }
+  if (!Array.isArray(notes) || !notes.length || notes.some(note => note !== null && (!Number.isInteger(note) || note < 0))) {
+    throw new TypeError('Melodia inválida');
+  }
+  const sounding = notes.filter(note => note !== null);
+  if (!sounding.length) throw new TypeError('Melodia sem notas');
+  if (!Number.isInteger(maxFret) || maxFret < 1 || maxFret > 19) {
+    throw new RangeError('Casas válidas: 1 a 19');
+  }
+
+  // In the grave→aguda model, the N upper strings are the last N indexes.
+  const selectedIndexes = Array.from({ length: stringCount }, (_, offset) => 6 - stringCount + offset);
+  const selectedOpens = selectedIndexes.map(index => STRING_OPEN_MIDI[index]);
+  const low = Math.min(...selectedOpens);
+  const high = Math.max(...selectedOpens) + maxFret;
+  const sourceLow = Math.min(...sounding);
+  const sourceHigh = Math.max(...sounding);
+  const minShift = low - sourceLow;
+  const maxShift = high - sourceHigh;
+  if (maxShift < minShift) throw new RangeError('Melodia fora da extensão disponível');
+
+  const shift = Math.max(minShift, Math.min(maxShift,
+    Math.round(((low + high) - (sourceLow + sourceHigh)) / 2)));
+
+  const noteIndexes = [];
+  const candidatesByNote = notes.map((note, index) => {
+    if (note === null) return null;
+    noteIndexes.push(index);
+    const midi = note + shift;
+    const choices = selectedIndexes.flatMap(stringIndex => {
+      const fret = midi - STRING_OPEN_MIDI[stringIndex];
+      return fret >= 0 && fret <= maxFret ? [{ stringIndex, fret, midi, noteName: noteName(midi) }] : [];
+    });
+    if (!choices.length) throw new RangeError('Nota sem posição no braço');
+    return choices;
+  });
+
+  const availableStringIndexes = selectedIndexes.filter(stringIndex =>
+    candidatesByNote.some(choices => choices?.some(choice => choice.stringIndex === stringIndex)));
+
+  // Maximum bipartite matching: reserve one distinct note occurrence per
+  // playable string before filling the rest of the melody.
+  const noteToString = new Map();
+  const occurrenceIndexes = [...noteIndexes].sort((a, b) =>
+    candidatesByNote[a].length - candidatesByNote[b].length || a - b);
+  const scarcity = availableStringIndexes.map(stringIndex => ({
+    stringIndex,
+    occurrenceCount: occurrenceIndexes.filter(index =>
+      candidatesByNote[index].some(choice => choice.stringIndex === stringIndex)).length
+  })).sort((a, b) => a.occurrenceCount - b.occurrenceCount || a.stringIndex - b.stringIndex);
+
+  function reserveString(stringIndex, seenNotes) {
+    for (const noteIndex of occurrenceIndexes) {
+      if (seenNotes.has(noteIndex) ||
+          !candidatesByNote[noteIndex].some(choice => choice.stringIndex === stringIndex)) continue;
+      seenNotes.add(noteIndex);
+      const currentString = noteToString.get(noteIndex);
+      if (currentString === undefined || reserveString(currentString, seenNotes)) {
+        noteToString.set(noteIndex, stringIndex);
+        return true;
+      }
+    }
+    return false;
+  }
+  for (const { stringIndex } of scarcity) reserveString(stringIndex, new Set());
+
+  const usage = new Map(selectedIndexes.map(index => [index, 0]));
+  const positions = [];
+  for (let index = 0; index < notes.length; index++) {
+    const note = notes[index];
+    if (note === null) {
+      positions.push(null);
+      continue;
+    }
+    const choices = candidatesByNote[index];
+    const reserved = noteToString.get(index);
+    const options = reserved === undefined
+      ? choices
+      : choices.filter(choice => choice.stringIndex === reserved);
+    const previous = [...positions].reverse().find(Boolean)?.stringIndex;
+    const position = options
+      .map(choice => ({
+        ...choice,
+        score: usage.get(choice.stringIndex) * 10 +
+          Math.abs(choice.fret - 5) +
+          (previous === choice.stringIndex ? -0.65 : 0)
+      }))
+      .sort((a, b) => a.score - b.score || a.stringIndex - b.stringIndex)[0];
+    positions.push(position);
+    usage.set(position.stringIndex, usage.get(position.stringIndex) + 1);
+  }
+
+  const usedStringIndexes = [...new Set(positions.filter(Boolean).map(position => position.stringIndex))];
+
+  return {
+    transposeSemitones: shift,
+    positions,
+    usedStringIndexes: usedStringIndexes.sort((a, b) => a - b),
+    availableStringIndexes
+  };
 }
