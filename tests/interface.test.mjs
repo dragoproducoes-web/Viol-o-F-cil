@@ -66,7 +66,7 @@ test('audio attack is deterministic for repeated notes',()=>{
 test('Música e Violão Livre mostram somente as casas 0 a 11',()=>{
  assert.match(app,/const MAX_FRETS\s*=\s*11/);
  assert.match(music,/maxFret\s*=\s*11/);
- assert.match(css,/repeat\(13,/);
+ assert.match(css,/repeat\(12,/);
  assert.doesNotMatch(css,/repeat\(20,/);
 });
 test('o mapeador não transpõe notas e vincula cada casa ao MIDI real da corda',()=>{
