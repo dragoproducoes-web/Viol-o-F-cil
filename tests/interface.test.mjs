@@ -25,3 +25,14 @@ test('rhythm controls, alternate tunings and fret-count selectors remain absent'
 test('chord diagram source keeps JavaScript statements on separate physical lines',()=>{
  assert.doesNotMatch(app,/\\\\n\\s+const first=/);
 });
+
+test('chord selector separates major and minor families and diagram reads low-to-high',()=>{
+ assert.match(html,/id="chord-quality"/);
+ assert.match(html,/data-chord-quality="major"/);
+ assert.match(html,/data-chord-quality="minor"/);
+ assert.match(app,/for\(let i=5;i>=0;i--\)/);
+ assert.match(app,/7-selectedChord\.barre\.toString/);
+ assert.match(app,/selectedChord\.noteNames\.join/);
+ assert.match(app,/className='fret-number'/);
+ assert.match(app,/7-selectedChord\.barre\.toString/);
+});
